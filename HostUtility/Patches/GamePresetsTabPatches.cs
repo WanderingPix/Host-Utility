@@ -126,7 +126,6 @@ public class GamePresetsTabPatches
             }
             presetsTab.ConfirmPresetPopUp.gameObject.SetActive(true);
         }));
-        button.OnClick.AddListener(new Action(() => button.SelectButton(true)));
         button.buttonText.alignment = TextAlignmentOptions.Left;
 
         var starBtn = Object.Instantiate(button, button.transform);

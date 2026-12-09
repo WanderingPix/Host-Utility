@@ -19,6 +19,7 @@ namespace HostUtility.Patches;
 public class GameSettingsMenuPatch
 {
     public static List<GameObject> Menus = new();
+    public static List<PassiveButton> Buttons = new();
     [HarmonyPatch(nameof(GameSettingMenu.Start))]
     [HarmonyPostfix]
     public static void GameSettingMenu_Start_Postfix(GameSettingMenu __instance)
@@ -32,14 +33,34 @@ public class GameSettingsMenuPatch
             }
             menu.gameObject.SetActive(true);
         }
+        void SelectButton(PassiveButton btn)
+        {
+            foreach (var btn2 in Buttons)
+            {
+                btn2.SelectButton(false);
+            }
+            btn.SelectButton(true);
+        }
         Menus = [
             __instance.GameSettingsTab.gameObject,
             __instance.PresetsTab.gameObject,
             __instance.RoleSettingsTab.gameObject
         ];
+        
+        Buttons = [
+            __instance.GamePresetsButton,
+            __instance.GamePresetsButton,
+            __instance.RoleSettingsButton
+        ];
+        
         __instance.GameSettingsButton.OnClick.AddListener(new Action(() => ShowMenu(__instance.GameSettingsTab.gameObject)));
+        __instance.GameSettingsButton.OnClick.AddListener(new Action(() => SelectButton(__instance.GameSettingsButton)));
+        
         __instance.RoleSettingsButton.OnClick.AddListener(new Action(() => ShowMenu(__instance.RoleSettingsTab.gameObject)));
+        __instance.RoleSettingsButton.OnClick.AddListener(new Action(() => SelectButton(__instance.RoleSettingsButton)));
+        
         __instance.GamePresetsButton.OnClick.AddListener(new Action(() => ShowMenu(__instance.PresetsTab.gameObject)));
+        __instance.GamePresetsButton.OnClick.AddListener(new Action(() => SelectButton(__instance.GamePresetsButton)));
         
         var leftPanel = __instance.transform.Find("LeftPanel").gameObject;
         var firstPage = new GameObject("Page 1");
@@ -111,7 +132,7 @@ public class GameSettingsMenuPatch
             button.buttonText?.text = tab.Name;
             button.transform.position = buttonPositions[i];
             button.OnClick = new Button.ButtonClickedEvent();
-
+            Buttons.Add(button);
             var menu = Object.Instantiate(menuBase, menuBase.transform.parent, true);
             menu.gameObject.SetActive(false);
             Object.Destroy(menu.MapPicker.gameObject);
@@ -121,6 +142,7 @@ public class GameSettingsMenuPatch
             FixScroller(menu.scrollBar, y);
             
             button.OnClick.AddListener(new Action(() => ShowMenu(menu.gameObject)));
+            button.OnClick.AddListener(new Action(() => SelectButton(button)));
             i++;
         }
     }
