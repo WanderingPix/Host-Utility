@@ -54,6 +54,8 @@ public class RulesetEditTab(IntPtr ptr) : MonoBehaviour(ptr)
         saveField.submitButton.button.buttonText.text = "Save";
         saveField.submitButton.button.buttonText.transform.localPosition = new Vector3(-0.125f, 0, -10);
         saveField.submitButton.transform.localPosition = new Vector3(1.75f, 0, -1f);
+        var buttonRolloverHandler = saveField.background.GetComponent<ButtonRolloverHandler>();
+        buttonRolloverHandler.OutColor = saveField.background.color = new Color(.3f, .3f, .3f, 1);
         menu.StartCoroutine(Effects.ActionAfterDelay(0.01f, new Action(() => 
             saveField.submitButton.transform.localPosition = new Vector3(1.75f, 0, -1f))));
         saveField.submitButton.transform.localScale *= 1.2f;

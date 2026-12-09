@@ -31,7 +31,7 @@ public class CommandSuggestionMenu(IntPtr ptr) : MonoBehaviour(ptr)
             return;
         }
 
-        string searchTerm = text.Replace("/cmd ", "").ToLower();
+        string searchTerm = text.Replace("/cmd ", "").Replace("/cmd", "").ToLower();
         foreach (var cmd in ChatCommandsManager.Commands.Where(x => x.Command.ToLower().Contains(searchTerm)).Take(6))
         {
             if (cmd.HostOnly && !AmongUsClient.Instance.AmHost) continue;

@@ -5,10 +5,12 @@ namespace HostUtility.Utilities;
 
 public static class PlayerControlExtensions
 {
-    public static bool CanModifySettings(this PlayerControl player)
+    public static bool CanModifySettings(this PlayerControl player, out bool sendRequest)
     {
+        sendRequest = false;
         var data = TrackingDataBehaviour.Get(player);
         if (data == null) return false;
+        sendRequest = data.permissions != Permissions.Host;
         return (int)data.permissions >= (uint)Permissions.CoHost;
     }
     
@@ -18,7 +20,7 @@ public static class PlayerControlExtensions
         var data = TrackingDataBehaviour.Get(player);
         if (data == null) return false;
         sendRequest = data.permissions != Permissions.Host;
-        return CanModifySettings(player);
+        return CanModifySettings(player, out _);
     }
     
     public static bool IsModerator(this PlayerControl player)

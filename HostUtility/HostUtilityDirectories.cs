@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using BepInEx;
 
@@ -13,12 +14,21 @@ public static class HostUtilityDirectories
             : Paths.GameRootPath)!, "Host Utility");
     }
     public static string RulesetsPath => Path.Combine(GetDataPath(), "Rulesets");
+    public static string PresetsPath => Path.Combine(GetDataPath(), "Presets");
+    private static List<string> AllDirectories => [
+        RulesetsPath,
+        PresetsPath
+    ];
 
     public static void InitializeDirectories()
     {
-        if (!Directory.Exists(RulesetsPath))
+        foreach (var dir in AllDirectories)
         {
-            Directory.CreateDirectory(RulesetsPath);
+            if (dir == null) continue;
+            if (!Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
         }
     }
 }

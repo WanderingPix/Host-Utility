@@ -45,10 +45,11 @@ public partial class HostUtilityPlugin : BasePlugin
         ClassInjector.RegisterTypeInIl2Cpp<CommandSuggestionMenu>();
         ClassInjector.RegisterTypeInIl2Cpp<PaginationBehaviour>();
         ClassInjector.RegisterTypeInIl2Cpp<RulesetEditTab>();
+        ClassInjector.RegisterTypeInIl2Cpp<ScrollShowerBehaviour>();
         ChatCommandsManager.Initialize();
         HostUtilityAssets.Initialize();
         
-        UseHostAuthority = Config.Bind<bool>("Advanced", "Use Host Authority", true);
+        UseHostAuthority = Config.Bind<bool>("Advanced", "Use Host Authority", false);
         
         HostUtilityDirectories.InitializeDirectories();
         Log.LogInfo("Host Utility loaded successfully! :D");

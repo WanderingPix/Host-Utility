@@ -14,32 +14,35 @@ public static class HostUtilityAssets
     public static Sprite KickButtonSprite;
     public static Sprite LockOptionSprite;
     public static Sprite UnlockOptionSprite;
+    public static Sprite FavoriteInactive;
+    public static Sprite FavoriteActive;
+    public static Sprite FavoriteShine;
+    public static Sprite White;
 
     public static void Initialize()
     {
-        string plat = "win";
-        if (OperatingSystem.IsAndroid()) plat = "android";
-        if (OperatingSystem.IsIOS()) plat = "ios";
-        var fs = Assembly.GetAssembly(typeof(HostUtilityPlugin))?.GetManifestResourceStream($"HostUtility.Resources.hostutil-{plat}.bundle");
-        _bundle = AssetBundle.LoadFromMemory(fs.ReadBytes());
-        SuggestionsMenuPrefab = _bundle.LoadAsset("CommandSuggestionMenu").TryCast<GameObject>();
-        ArgumentsMenuPrefab = _bundle.LoadAsset("CommandArgumentsMenu").TryCast<GameObject>();
-        KickButtonSprite = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.KickButton.png", typeof(HostUtilityAssets).Assembly, 100);
-        LockOptionSprite = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.LockButton.png", typeof(HostUtilityAssets).Assembly, 100);
-        UnlockOptionSprite = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.UnlockButton.png", typeof(HostUtilityAssets).Assembly, 100);
-        if (!_bundle || !SuggestionsMenuPrefab || !ArgumentsMenuPrefab || !KickButtonSprite || !LockOptionSprite ||
-            !UnlockOptionSprite) return;
-        _bundle.hideFlags = 
-            ArgumentsMenuPrefab.hideFlags = 
-                ArgumentsMenuPrefab.hideFlags = 
-                    SuggestionsMenuPrefab.hideFlags = 
-                        KickButtonSprite.hideFlags = 
-                            LockOptionSprite.hideFlags =
-                                UnlockOptionSprite.hideFlags =
-                                    HideFlags.DontUnloadUnusedAsset;
-        if (!Directory.Exists(HostUtilityDirectories.RulesetsPath))
+        try
         {
-            Directory.CreateDirectory(HostUtilityDirectories.RulesetsPath);
+            string plat = "win";
+            if (OperatingSystem.IsAndroid()) plat = "android";
+            if (OperatingSystem.IsIOS()) plat = "ios";
+            var fs = Assembly.GetAssembly(typeof(HostUtilityPlugin))?.GetManifestResourceStream($"HostUtility.Resources.hostutil-{plat}.bundle");
+            _bundle = AssetBundle.LoadFromMemory(fs.ReadBytes());
+            SuggestionsMenuPrefab = _bundle.LoadAsset("CommandSuggestionMenu").TryCast<GameObject>();
+            ArgumentsMenuPrefab = _bundle.LoadAsset("CommandArgumentsMenu").TryCast<GameObject>();
+            KickButtonSprite = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.KickButton.png", typeof(HostUtilityAssets).Assembly, 100);
+            LockOptionSprite = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.LockButton.png", typeof(HostUtilityAssets).Assembly, 100);
+            UnlockOptionSprite = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.UnlockButton.png", typeof(HostUtilityAssets).Assembly, 100);
+            FavoriteInactive = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.StarInactive.png", typeof(HostUtilityAssets).Assembly, 100);
+            FavoriteActive = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.StarActive.png", typeof(HostUtilityAssets).Assembly, 100);
+            FavoriteShine = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.StarShine.png", typeof(HostUtilityAssets).Assembly, 100);
+            White = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.White.png", typeof(HostUtilityAssets).Assembly, 100);
+            _bundle.hideFlags = SuggestionsMenuPrefab!.hideFlags =
+                ArgumentsMenuPrefab!.hideFlags = HideFlags.DontUnloadUnusedAsset;
+        }
+        catch (NullReferenceException nre)
+        {
+            HostUtilityPlugin.Instance.Log.LogError("Something went wrong during asset loading.\n" + nre.Message);
         }
     }
 }

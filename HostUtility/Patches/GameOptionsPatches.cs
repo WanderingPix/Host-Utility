@@ -18,7 +18,7 @@ public class GameOptionsPatches
     [HarmonyPrefix]
     public static void SendToHost()
     {
-        if (PlayerControl.LocalPlayer.CanModifySettings())
+        if (PlayerControl.LocalPlayer.CanModifySettings(out bool sendRequest) && sendRequest)
         {
             Networking.CmdSyncSettings();
         }
@@ -31,7 +31,7 @@ public class GameOptionsPatches
         if (__instance.RulesEditPanel != null)
             return false;
         PlayerControl localPlayer = PlayerControl.LocalPlayer;
-        if (!PlayerControl.LocalPlayer.CanModifySettings())
+        if (!PlayerControl.LocalPlayer.CanModifySettings(out _))
             return false;
         localPlayer.NetTransform.Halt();
         __instance.RulesEditPanel = Object.Instantiate<GameObject>(__instance.PlayerOptionsMenu);
@@ -53,6 +53,6 @@ public class GameOptionsPatches
         if (__result) return;
         if (PlayerControl.LocalPlayer == null) return;
         if (!LobbyBehaviour.Instance) return;
-        if (PlayerControl.LocalPlayer.CanModifySettings()) __result = true;
+        if (PlayerControl.LocalPlayer.CanModifySettings(out _)) __result = true;
     }
 }

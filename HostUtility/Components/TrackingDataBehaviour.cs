@@ -52,7 +52,7 @@ public class TrackingDataBehaviour : MonoBehaviour
         if (myPlayer.AmOwner)
         {
             if (shouldNotify) HudManager.Instance.Notifier.AddMessage("You're been promoted to " + value);
-            bool showSettings = !myPlayer.CanModifySettings();
+            bool showSettings = !myPlayer.CanModifySettings(out _);
             var startManager = GameStartManager.Instance;
             string gameName = GameCode.IntToGameName(AmongUsClient.Instance.GameId);
             if (showSettings)

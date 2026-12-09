@@ -70,7 +70,7 @@ public static class Networking
     public static void HandleSyncSettings(PlayerControl source, MessageReader reader)
     {
         if (TrackingDataBehaviour.Local.permissions != Permissions.Host) return;
-        if (!source.CanModifySettings()) return;
+        if (!source.CanModifySettings(out _)) return;
 
         var logic = GameManager.Instance?.LogicOptions;
         var optionsManager = GameOptionsManager.Instance;
@@ -81,6 +81,5 @@ public static class Networking
         optionsManager.GameHostOptions = optionsManager.CurrentGameOptions;
         logic.SyncOptions();
         HostUtilityPlugin.Instance.Log.LogInfo("DING DING DING!!! SYNCED!!!");
-        return;
     }
 }

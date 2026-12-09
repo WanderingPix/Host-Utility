@@ -35,6 +35,7 @@ public static class SpriteTools
         }
 
         tex.name = resourcePath;
+        tex.hideFlags = HideFlags.DontUnloadUnusedAsset;
         return tex;
     }
 
@@ -50,6 +51,7 @@ public static class SpriteTools
         var tex = LoadTextureFromResourcePath(resourcePath, assembly);
         var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), pixelsPerUnit);
         sprite.name = resourcePath;
+        sprite.hideFlags = HideFlags.DontUnloadUnusedAsset;
         return sprite;
     }
 }
