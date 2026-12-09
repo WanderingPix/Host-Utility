@@ -57,7 +57,7 @@ public class PlayerControlPatches
     private static void RunHostChecks(PlayerControl player)
     {
         var client = AmongUsClient.Instance;
-        if (TrackingDataBehaviour.Local && TrackingDataBehaviour.Local.permissions == Permissions.Host) return;
+        if (TrackingDataBehaviour.Local && TrackingDataBehaviour.Local.permissions != Permissions.Host) return;
         if (player == null || player.Data == null) return;
 
         var tab = SettingTabSingleton<ModerationTab>.Instance;
