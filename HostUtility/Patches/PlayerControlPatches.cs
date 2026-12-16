@@ -86,7 +86,7 @@ public class PlayerControlPatches
 
         if (IsBlank(name)) player.RpcSetName("Unknown Player");
 
-        if (!tab.PlayerLevelCap.Value.Contains(data.PlayerLevel))
+        if (!tab.PlayerLevelCap.Value.Contains(tab.AllowOverLeveled.Value ? Mathf.Clamp(data.PlayerLevel, 0, 99) : data.PlayerLevel))
         {
             client.KickWithReason(clientId, "Low level", false);
             return;
