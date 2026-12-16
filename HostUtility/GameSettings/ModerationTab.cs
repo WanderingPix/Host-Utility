@@ -13,7 +13,8 @@ public class ModerationTab : GameSettingsTab
         {
             Name = "Join Conditions",
             Options = [
-                PlayerLevelCap
+                PlayerLevelCap,
+                AllowOverLeveled
             ]
         },
         new OptionGroup()
@@ -51,6 +52,7 @@ public class ModerationTab : GameSettingsTab
     }
 
     public ModdedBoolOption DisableR1ButtonPresses = new ModdedBoolOption("Disable R1 Button Presses", false);
+    public ModdedBoolOption AllowOverLeveled = new ModdedBoolOption("Allow level 100+ players", true);
     public ModdedBoolOption BanInappropriateNames = new ModdedBoolOption("Ban Inappropriate Names", false);
     public ModdedBoolOption BanInappropriateMessages = new ModdedBoolOption("Ban Inappropriate Messages", false);
     public ModdedBoolOption KickSuspectedBots = new ModdedBoolOption("Kick Suspected Bots", false);
