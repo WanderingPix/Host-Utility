@@ -33,7 +33,7 @@ public class RulesetEditTab(IntPtr ptr) : MonoBehaviour(ptr)
         bubble.NameText.m_enableWordWrapping = true;
         bubbleTextBox.Pipe = Instantiate(HudManager.Instance.Chat.freeChatField.textArea.Pipe, bubbleTextBox.transform);
         bubbleTextBox.pipeBlinkTimer = 0.7f;
-        bubbleTextBox.caretYOffset = 0;
+        //bubbleTextBox.caretYOffset = 0; This is stripped on Mobile...
         bubble.TextArea.text = bubbleTextBox.text = string.Empty;
         bubbleTextBox.keyboard = new TouchScreenKeyboard(string.Empty, TouchScreenKeyboardType.Social, true, true, false, false, string.Empty, 100);
         bubbleButton = bubble.Background.gameObject.AddComponent<PassiveButton>();
