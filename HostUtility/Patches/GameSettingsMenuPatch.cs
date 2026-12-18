@@ -8,6 +8,7 @@ using HostUtility.BanListAPI;
 using HostUtility.Components;
 using HostUtility.Components.UI;
 using HostUtility.GameSettings;
+using HostUtility.GameSettings.OptionTypes;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -96,6 +97,8 @@ public class GameSettingsMenuPatch
         nextBtn.buttonText.text = "▶";
         nextBtn.OnClick = new Button.ButtonClickedEvent();
         nextBtn.OnClick.AddListener(new Action(paginationBehaviour.NextPage));
+
+        nextBtn.buttonText.fontSizeMax = prevBtn.buttonText.fontSizeMax = 2;
         
         paginationBehaviour.pages.Add(firstPage);
         
@@ -156,12 +159,50 @@ public class GameSettingsMenuPatch
     [HarmonyPostfix]
     public static void CreateSettingsPostfix(GameOptionsMenu __instance)
     {
+        float calculatedYOffset = 0f;
+        foreach (var opt in toAddToRegularSettings.Options)
+        {
+            Object.Destroy(opt.Create(__instance, __instance.settingsContainer, ref calculatedYOffset));
+        }
         foreach (var option in __instance.Children)
         {
             var numOption = option.TryCast<NumberOption>();
             if (numOption != null) InitOption(numOption);
         }
+
+        for (int i = 1; i < __instance.settingsContainer.childCount; i++)
+        {
+            __instance.settingsContainer.GetChild(i).localPosition += new Vector3(0, calculatedYOffset - .5f, 0);
+        }
+        __instance.scrollBar.SetYBoundsMax(__instance.scrollBar.ContentYBounds.max + calculatedYOffset);
+        float y = 0.713f;
+        foreach (var opt in toAddToRegularSettings.Options)
+        {
+            opt.Create(__instance, __instance.settingsContainer, ref y);
+        }
     }
+
+    public static OptionGroup toAddToRegularSettings = new()
+    {
+        Name = string.Empty,
+        Options = [
+            new GameModeOption()
+            {
+                Name = "Game Mode"
+            },
+            new ModdedInfoCardOption()
+            {
+                GetText = new(() =>
+                {
+                    return "Switching Gamemodes will only apply after\n the game ends.";
+                })
+            },
+            new ModdedPlayerCountOption()
+            {
+                Name = "Lobby Size"
+            }
+        ]
+    };
     
     [HarmonyPatch(typeof(RolesSettingsMenu), nameof(RolesSettingsMenu.CreateAdvancedSettings))]
     [HarmonyPostfix]
