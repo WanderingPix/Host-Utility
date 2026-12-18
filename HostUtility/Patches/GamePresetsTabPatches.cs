@@ -36,14 +36,19 @@ public class GamePresetsTabPatches
         var mask = menuBase.MaskArea.gameObject.AddComponent<SpriteMask>();
         mask.sprite = HostUtilityAssets.White;
         mask.transform.localScale = new Vector3(menuBase.MaskArea.size.x, 3.425f, 1f);
-        var originalLabel = __instance.transform.parent.parent.transform.FindChild("GameSettingsLabel");
-        var header = Object.Instantiate(originalLabel, menuBase.settingsContainer, true).GetComponent<TextMeshPro>();
-        header.transform.localPosition = new Vector3(-0.5f, -2.4f, -10);
+        var originalLabel = menuBase.checkboxOrigin.TitleText;
+        var header = Object.Instantiate(originalLabel, menuBase.settingsContainer, true);
+        header.transform.localPosition = new Vector3(-1f, -2.4f, -10);
+        __instance.PresetDescriptionText.fontMaterial = new(originalLabel.fontMaterial);
+        __instance.PresetDescriptionText.font = originalLabel.font;
         foreach (var c in allChildren)
         {
             c.transform.SetParent(menuBase.settingsContainer.transform);
         }
         Object.Destroy(header.GetComponent<TextTranslatorTMP>());
+        header.alignment = TextAlignmentOptions.Left;
+        header.fontSizeMin = header.fontSizeMax = 6;
+        header.enableWordWrapping = false;
         header.text = "Custom Presets";
         var grid = new GameObject("Custom Presets").AddComponent<GridArrange>();
         grid.transform.SetParent(menuBase.settingsContainer);
@@ -91,8 +96,8 @@ public class GamePresetsTabPatches
         scrollShowerBehaviour.targetScroller = menuBase.scrollBar;
         scrollShowerBehaviour.bottomOnly = false;
         scrollShowerBehaviour.minPercentage = 0.25f;
-        var maskedMat = menuBase.checkboxOrigin.CheckMark.sharedMaterial;
         ApplyMask(menuBase, menuBase.gameObject);
+        AmongUsClient.Instance.StartCoroutine(Effects.ActionAfterDelay(0.1f, new Action(() => ApplyMask(menuBase, menuBase.gameObject))));
         menuBase.scrollBar.SetYBoundsMax(1f + grid.transform.childCount / 2f);
     }
     private static void CreateButton(GameOptionsMenu gameOptionsMenu, GamePresetsTab presetsTab, Transform parentTransform, GamePreset preset,
@@ -103,11 +108,17 @@ public class GamePresetsTabPatches
         Object.Destroy(button.buttonText.GetComponent<TextTranslatorTMP>());
         button.buttonText.text = preset.Name;
         button.OnClick = new Button.ButtonClickedEvent();
-        foreach (var rend in button.GetComponentsInChildren<SpriteRenderer>(true))
-        {
-            rend.color = Color.Lerp(rend.color, Color.black, 0.3f);
-        }
+        var cachedSprite = gameOptionsMenu.checkboxOrigin.CheckMark.transform.parent.GetChild(1).GetComponent<SpriteRenderer>().sprite;
+        
+        button.inactiveSprites.GetComponent<SpriteRenderer>().sprite = cachedSprite;
+        var spriteRenderer = button.activeSprites.GetComponent<SpriteRenderer>();
+        spriteRenderer.sprite = cachedSprite;
+        spriteRenderer.color = button.activeTextColor= new Color32(43, 233, 198, 255);
+        button.buttonText.fontSizeMax = 4;
 
+        button.buttonText.fontMaterial = Object.Instantiate(gameOptionsMenu.checkboxOrigin.TitleText.fontMaterial);
+        button.buttonText.font = gameOptionsMenu.checkboxOrigin.TitleText.font;
+        button.buttonText.color = button.inactiveTextColor = Color.white;
         button.OnClick.AddListener(new Action( () =>
         {
             presetsTab.PresetConfirmButton.OnClick = new Button.ButtonClickedEvent();
@@ -158,12 +169,20 @@ public class GamePresetsTabPatches
             starBtn.SelectButton(!starBtn.selected);
             preset.SetStarred(starBtn.selected);
         }));
+        gameOptionsMenu.scrollBar.SetYBoundsMax(1f + parentTransform.childCount / 2f);
+        ApplyMask(gameOptionsMenu, button.gameObject);
     }
 
     private const int MaskLayerValue = 20;
 
     private static void ApplyMask(GameOptionsMenu menu, GameObject root)
     {
+        foreach (var text in root.GetComponentsInChildren<TextMeshPro>(true))
+        {
+            text.fontMaterial.SetFloat("Stencil", 1);
+            text.fontMaterial.SetFloat("StencilComp", 4);
+        }
+        
         foreach (var rend in root.GetComponentsInChildren<SpriteRenderer>(true))
         {
             rend.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
