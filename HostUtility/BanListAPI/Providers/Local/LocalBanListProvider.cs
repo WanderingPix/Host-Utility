@@ -31,6 +31,7 @@ public class LocalBanListProvider : BanListProvider
             : new();
 
         State = ProviderState.Initialized;
+        yield break;
     }
 
     public void AddEntry(LocalBanListEntry entry)
