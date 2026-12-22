@@ -23,9 +23,9 @@ public class LocalBanListProvider : BanListProvider
     }
     public override void LoadFromCache()
     {
-        Entries = File.Exists(FilePath)
+        Entries = File.Exists(HostUtilityDirectories.LocalBanListDir)
             ? JsonSerializer.Deserialize<List<LocalBanListEntry>>(
-                File.ReadAllText(FilePath))
+                File.ReadAllText(HostUtilityDirectories.LocalBanListDir))
             : new();
 
         State = ProviderState.Initialized;
