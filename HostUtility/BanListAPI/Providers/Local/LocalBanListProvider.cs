@@ -5,7 +5,7 @@ using System.Linq;
 using UnityEngine.Networking;
 using InnerNet;
 
-namespace HostUtility.BanListAPI.Providers;
+namespace HostUtility.BanListAPI.Providers.Local;
 
 public class LocalBanListProvider : BanListProvider
 {
