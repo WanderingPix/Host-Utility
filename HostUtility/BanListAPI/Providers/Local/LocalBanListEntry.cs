@@ -11,8 +11,8 @@ public class LocalBanListEntry
     public string SkinId { get; set; }
     public string VisorId { get; set; }
     public byte ColorId { get; set; }
-
-    public static LocalBanListEntry Create(PlayerControl player)
+    public string BanReason { get; set; }
+    public static LocalBanListEntry Create(PlayerControl player, string reason)
     {
         NetworkedPlayerInfo data = player.Data;
         NetworkedPlayerInfo.PlayerOutfit outfit = data.DefaultOutfit;
@@ -25,7 +25,8 @@ public class LocalBanListEntry
             HatId = outfit.HatId,
             SkinId = outfit.SkinId,
             VisorId = outfit.VisorId,
-            ColorId = (byte)outfit.ColorId
+            ColorId = (byte)outfit.ColorId,
+            BanReason = reason
         };
     }
 }
