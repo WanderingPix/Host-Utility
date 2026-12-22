@@ -104,7 +104,7 @@ public class PlayerControlPatches
             && FriendsListManager.Instance != null
             && FriendsListManager.Instance.IsPlayerBlocked(puid))
         {
-            client.KickWithReason(clientId, "Blocked Player", false);
+            client.KickWithReason(clientId, "Blocked Player", true);
         }
     }
 
