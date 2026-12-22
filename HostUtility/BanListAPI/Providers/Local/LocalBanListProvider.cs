@@ -31,6 +31,23 @@ public class LocalBanListProvider : BanListProvider
         State = ProviderState.Initialized;
     }
 
+    public void AddEntry(LocalBanListEntry entry)
+    {
+        if (string.IsNullOrEmpty(entry.FriendCode)) return;
+
+        Entries.RemoveAll(existing => string.Equals(
+            existing.FriendCode, entry.FriendCode,
+            StringComparison.OrdinalIgnoreCase));
+            Entries.Add(entry);
+        Save();
+    }
+
+    private void Save()
+    {
+        File.WriteAllText(HostUtilityDirectories.LocalBanListDir, JsonSerializer.Serialize(
+            Entries, new JsonSerializerOptions { WriteIndented = true }));
+    }
+
     public override int GetSize()
     {
         return Entries.Count;
