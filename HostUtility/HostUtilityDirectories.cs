@@ -15,6 +15,7 @@ public static class HostUtilityDirectories
     }
     public static string RulesetsPath => Path.Combine(GetDataPath(), "Rulesets");
     public static string PresetsPath => Path.Combine(GetDataPath(), "Presets");
+    public static string LocalBanListDir => Path.Combine(GetDataPath(), "LocalBanList.txt");
     private static List<string> AllDirectories => [
         RulesetsPath,
         PresetsPath
@@ -29,6 +30,10 @@ public static class HostUtilityDirectories
             {
                 Directory.CreateDirectory(dir);
             }
+        }
+        if (!File.Exists(LocalBanListDir))
+        {
+            File.WriteAllText(LocalBanListDir, string.Empty);
         }
     }
 }
