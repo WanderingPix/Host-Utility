@@ -13,42 +13,39 @@ public class LocalBanListProvider : BanListProvider
     public override string Owner => "Literally you";
 
     private HashSet<string> FriendCodes = new(StringComparer.OrdinalIgnoreCase);
-
-    public override void LoadFromCache()
-    {
-        FriendCodes = File.Exists(FilePath)
-            ? File.ReadAllText(FilePath)
-                .Split('\n')
-                .Select(line => line.Trim())
-                .Where(line => line.Length > 0)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase)
-        : new(StringComparer.OrdinalIgnoreCase);
-
-        State = ProviderState.Initialized;
-    }
-
+    private List<LocalBanListEntry> Entries = new();
+    
     public override IEnumerator CoLoadFromCloud()
     {
         LoadFromCache();
         LastFetchTime.Value = DateTime.Today.ToString(
             System.Globalization.CultureInfo.CurrentCulture);
     }
+    public override void LoadFromCache()
+    {
+        Entries = File.Exists(FilePath)
+            ? JsonSerializer.Deserialize<List<LocalBanListEntry>>(
+                File.ReadAllText(FilePath))
+            : new();
+
+        State = ProviderState.Initialized;
+    }
 
     public override int GetSize()
     {
-        return FriendCodes.Count;
+        return Entries.Count;
     }
 
     public override bool IsTargetOnBanList(
         ClientData client, out string banReason)
     {
-        if (FriendCodes.Contains(client.FriendCode))
-        {
-            banReason = "Bot Player";
-            return true;
-        }
+        LocalBanListEntry match = string.IsNullOrEmpty(client.FriendCode)
+            ? null
+            : Entries.FirstOrDefault(entry => string.Equals(
+                entry.FriendCode, client.FriendCode,
+                StringComparison.OrdinalIgnoreCase));
 
-        banReason = string.Empty;
-        return false;
+        banReason = match?.BanReason ?? string.Empty;
+            return match != null;
     }
 }
