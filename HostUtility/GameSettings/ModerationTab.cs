@@ -23,6 +23,7 @@ public class ModerationTab : GameSettingsTab
             Options = [
                 BanInappropriateNames,
                 BanInappropriateMessages,
+                DontSayStartYouLittleShit,
                 KickSuspectedBots
             ]
         },
@@ -64,4 +65,5 @@ public class ModerationTab : GameSettingsTab
         MinDistance = 5,
         RoundToInt = true
     };
+    public ModdedBoolOption DontSayStartYouLittleShit = new ModdedBoolOption("Ban 'Start' Messages", false);
 }
