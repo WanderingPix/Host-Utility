@@ -174,7 +174,7 @@ public class GameSettingsMenuPatch
         {
             __instance.settingsContainer.GetChild(i).localPosition += new Vector3(0, calculatedYOffset - .5f, 0);
         }
-        __instance.scrollBar.SetYBoundsMax(__instance.scrollBar.ContentYBounds.max + calculatedYOffset);
+        __instance.scrollBar.SetYBoundsMax(__instance.scrollBar.ContentYBounds.max + calculatedYOffset - __instance.settingsContainer.childCount * .5f);
         float y = 0.713f;
         foreach (var opt in toAddToRegularSettings.Options)
         {
