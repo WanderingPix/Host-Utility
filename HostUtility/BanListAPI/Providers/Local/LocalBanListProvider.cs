@@ -22,6 +22,7 @@ public class LocalBanListProvider : BanListProvider
         LoadFromCache();
         LastFetchTime.Value = DateTime.Today.ToString(
             System.Globalization.CultureInfo.CurrentCulture);
+        yield break;
     }
     public override void LoadFromCache()
     {
@@ -31,7 +32,6 @@ public class LocalBanListProvider : BanListProvider
             : new();
 
         State = ProviderState.Initialized;
-        yield break;
     }
 
     public void AddEntry(LocalBanListEntry entry)
