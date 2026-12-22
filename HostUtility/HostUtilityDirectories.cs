@@ -15,7 +15,7 @@ public static class HostUtilityDirectories
     }
     public static string RulesetsPath => Path.Combine(GetDataPath(), "Rulesets");
     public static string PresetsPath => Path.Combine(GetDataPath(), "Presets");
-    public static string LocalBanListDir => Path.Combine(GetDataPath(), "LocalBanList.txt");
+    public static string LocalBanListDir => Path.Combine(GetDataPath(), "LocalBanList.json");
     private static List<string> AllDirectories => [
         RulesetsPath,
         PresetsPath
@@ -31,9 +31,10 @@ public static class HostUtilityDirectories
                 Directory.CreateDirectory(dir);
             }
         }
-        if (!File.Exists(LocalBanListDir))
+        if (!File.Exists(LocalBanListDir) ||
+            string.IsNullOrWhiteSpace(File.ReadAllText(LocalBanListDir)))
         {
-            File.WriteAllText(LocalBanListDir, string.Empty);
+            File.WriteAllText(LocalBanListDir, "[]");
         }
     }
 }
