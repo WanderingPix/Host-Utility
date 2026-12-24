@@ -159,50 +159,72 @@ public class GameSettingsMenuPatch
     [HarmonyPostfix]
     public static void CreateSettingsPostfix(GameOptionsMenu __instance)
     {
-        float calculatedYOffset = 0f;
-        foreach (var opt in toAddToRegularSettings.Options)
-        {
-            Object.Destroy(opt.Create(__instance, __instance.settingsContainer, ref calculatedYOffset));
-        }
         foreach (var option in __instance.Children)
         {
             var numOption = option.TryCast<NumberOption>();
             if (numOption != null) InitOption(numOption);
         }
 
+        List<Transform> vanillaChildren = new();
         for (int i = 1; i < __instance.settingsContainer.childCount; i++)
         {
-            __instance.settingsContainer.GetChild(i).localPosition += new Vector3(0, calculatedYOffset - .5f, 0);
+            vanillaChildren.Add(__instance.settingsContainer.GetChild(i));
         }
-        __instance.scrollBar.SetYBoundsMax(__instance.scrollBar.ContentYBounds.max - calculatedYOffset);
+
+        float vanillaBottom = -(__instance.scrollBar.ContentYBounds.max + 1.65f);
         float y = 0.713f;
-        foreach (var opt in toAddToRegularSettings.Options)
+        foreach (var group in topMostAddedOptions)
         {
-            opt.Create(__instance, __instance.settingsContainer, ref y);
+            group.Create(__instance, __instance.settingsContainer, ref y);
         }
+
+        float offset = topMostAddedOptions.Count > 0 ? y - 0.713f - .5f : 0f;
+        foreach (var child in vanillaChildren)
+        {
+            child.localPosition += new Vector3(0, offset, 0);
+        }
+
+        y = vanillaBottom + offset;
+        foreach (var group in appendedOptions)
+        {
+            group.Create(__instance, __instance.settingsContainer, ref y);
+        }
+        FixScroller(__instance.scrollBar, y);
     }
 
-    public static OptionGroup toAddToRegularSettings = new()
-    {
-        Name = string.Empty,
-        Options = [
-            new GameModeOption()
-            {
-                Name = "Game Mode"
-            },
-            new ModdedInfoCardOption()
-            {
-                GetText = new(() =>
+    public static List<OptionGroup> topMostAddedOptions = [
+        new()
+        {
+            Name = string.Empty,
+            Options = [
+                new GameModeOption()
                 {
-                    return "Switching Gamemodes will only apply after\n the game ends.";
-                })
-            },
-            new ModdedPlayerCountOption()
-            {
-                Name = "Lobby Size"
-            }
-        ]
-    };
+                    Name = "Game Mode"
+                },
+                new ModdedInfoCardOption()
+                {
+                    GetText = new(() =>
+                    {
+                        return "Switching Gamemodes will only apply after\n the game ends.";
+                    })
+                },
+                new ModdedPlayerCountOption()
+                {
+                    Name = "Lobby Size"
+                }
+            ]
+        }
+    ];
+
+    public static List<OptionGroup> appendedOptions = [
+        new()
+        {
+            Name = "Sabotages",
+            Options = [
+                new ModdedToggleOption("Dead Impostors Can Sabotage", true)
+            ]
+        },
+    ];
     
     [HarmonyPatch(typeof(RolesSettingsMenu), nameof(RolesSettingsMenu.CreateAdvancedSettings))]
     [HarmonyPostfix]
