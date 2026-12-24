@@ -44,6 +44,7 @@ public class UpAndDownConsole(IntPtr ptr) : MonoBehaviour(ptr)
         var go = new GameObject("UpAndDownConsole");
         var c = go.AddComponent<UpAndDownConsole>();
         c.myRend = go.AddComponent<SpriteRenderer>();
+        c.myRend.sprite = HostUtilityAssets.ArrowConsole;
         c.myCollider = go.AddComponent<BoxCollider2D>();
 
         return c;
