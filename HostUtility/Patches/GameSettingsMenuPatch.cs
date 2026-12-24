@@ -221,7 +221,12 @@ public class GameSettingsMenuPatch
         {
             Name = "Sabotages",
             Options = [
-                new ModdedToggleOption("Dead Impostors Can Sabotage", true)
+                SabotageOptions.DeadImpostorsSabotage,
+                SabotageOptions.LightsSab,
+                SabotageOptions.CommsSab,
+                SabotageOptions.OxygenSab,
+                SabotageOptions.ReactorSab,
+                SabotageOptions.MixUpSab
             ]
         },
     ];
