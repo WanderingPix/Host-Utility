@@ -1,4 +1,7 @@
 using System;
+using System.Collections;
+using BepInEx.Unity.IL2CPP.Utils.Collections;
+using Il2CppInterop.Runtime.Attributes;
 using UnityEngine;
 
 namespace HostUtility.Components.Usables;
@@ -7,17 +10,39 @@ public class UpAndDownConsole(IntPtr ptr) : MonoBehaviour(ptr)
 {
     public SpriteRenderer myRend;
     public BoxCollider2D myCollider;
+    public bool state = false;
+
+    private bool busy;
 
     public ImageNames UseIcon => ImageNames.FreeplayButton;
     public float UsableDistance => 1.5f;
-    public float PercentCool => 0f;
+    public float PercentCool => 1f;
 
     public void Use()
     {
         CanUse(PlayerControl.LocalPlayer.Data, out var canUse, out _);
-        if (!canUse) return;
+        if (!canUse || busy) return;
 
-        //TODO
+        StartCoroutine(MovePlayer().WrapToIl2Cpp());
+    }
+
+    [HideFromIl2Cpp]
+    private IEnumerator MovePlayer()
+    {
+        busy = true;
+        state = !state;
+
+        var player = PlayerControl.LocalPlayer;
+        player.moveable = false;
+        player.MyPhysics.body.velocity = Vector2.zero;
+
+        StartCoroutine(Effects.Rotate2D(transform, transform.localEulerAngles.z, state ? -180f : 0f, .7f));
+
+        var target = transform.position + (state ? Vector3.down * 2f : Vector3.up);
+        yield return Effects.Slide2D(player.transform, player.transform.position, target, .7f);
+
+        player.moveable = true;
+        busy = false;
     }
 
     public void SetOutline(bool on, bool mainTarget)
