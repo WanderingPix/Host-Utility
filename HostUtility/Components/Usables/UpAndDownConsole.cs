@@ -1,5 +1,4 @@
 using System;
-using Reactor.Utilities.Attributes;
 using UnityEngine;
 
 namespace HostUtility.Components.Usables;
