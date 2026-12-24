@@ -18,6 +18,7 @@ public static class HostUtilityAssets
     public static Sprite FavoriteActive;
     public static Sprite FavoriteShine;
     public static Sprite White;
+    public static Sprite ArrowConsole;
 
     public static void Initialize()
     {
@@ -37,6 +38,7 @@ public static class HostUtilityAssets
             FavoriteActive = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.StarActive.png", typeof(HostUtilityAssets).Assembly, 100);
             FavoriteShine = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.StarShine.png", typeof(HostUtilityAssets).Assembly, 100);
             White = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.White.png", typeof(HostUtilityAssets).Assembly, 100);
+            ArrowConsole = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.ArrowConsole.png", typeof(HostUtilityAssets).Assembly, 512);
             _bundle.hideFlags = SuggestionsMenuPrefab!.hideFlags =
                 ArgumentsMenuPrefab!.hideFlags = HideFlags.DontUnloadUnusedAsset;
         }
