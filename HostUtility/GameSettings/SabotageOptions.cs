@@ -12,7 +12,7 @@ public static class SabotageOptions
 
     public static readonly ModdedBoolOption OxygenSab = new("Oxygen Sabotage", true);
 
-    public static readonly ModdedBoolOption ReactorSab = new("Reactor Sabotage", true)!
+    public static readonly ModdedBoolOption ReactorSab = new("Reactor Sabotage", true);
 
     public static readonly ModdedBoolOption MixUpSab = new("Mushroom Mix-Up Sabotage", true);
 }
