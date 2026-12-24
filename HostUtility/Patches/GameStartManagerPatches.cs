@@ -71,5 +71,23 @@ public static class GameStartManagerPatches
         {
             icon.gameObject.SetActive(false);
         }
+        if (GameManager.Instance.IsClassic() && GameTimerOptions.Enabled.Value)
+        {
+            var bar = GameObject.Instantiate(GameManagerCreator.Instance.HideAndSeekManagerPrefab.TimerBarPrefab, hud.transform.parent);
+            bar.timerBarRenderer.material.SetColor("_Color", Color.red);
+
+            var aspectPosition = bar.gameObject.GetComponent<AspectPosition>();
+            aspectPosition.Alignment = AspectPosition.EdgeAlignments.Top;
+            aspectPosition.DistanceFromEdge = new Vector3(0, .75f, 0);
+            aspectPosition.AdjustPosition();
+        
+            bar.timeText.GetComponent<TextTranslatorTMP>().Destroy();
+            label = GameObject.Instantiate(bar.timeText, bar.transform);
+            label.transform.position += new Vector3(1.5f, 0, 0);
+            label.alignment = TextAlignmentOptions.Right;
+            label.text = "GAME TIMER";
+
+            bar.AddComponent<GameTimerBehaviour>();
+        }
     }
 }
