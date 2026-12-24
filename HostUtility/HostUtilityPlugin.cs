@@ -46,6 +46,7 @@ public partial class HostUtilityPlugin : BasePlugin
         ClassInjector.RegisterTypeInIl2Cpp<PaginationBehaviour>();
         ClassInjector.RegisterTypeInIl2Cpp<RulesetEditTab>();
         ClassInjector.RegisterTypeInIl2Cpp<ScrollShowerBehaviour>();
+        ClassInjector.RegisterTypeInIl2Cpp<UpAndDownConsole>();
         ChatCommandsManager.Initialize();
         HostUtilityAssets.Initialize();
         
