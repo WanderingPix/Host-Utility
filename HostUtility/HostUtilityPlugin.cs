@@ -6,6 +6,7 @@ using HarmonyLib;
 using HostUtility.BanListAPI;
 using HostUtility.Components;
 using HostUtility.Components.UI;
+using HostUtility.Components.Usables;
 using HostUtility.GameSettings;
 using Il2CppInterop.Runtime.Injection;
 using Il2CppSystem.Runtime.InteropServices;
@@ -46,7 +47,10 @@ public partial class HostUtilityPlugin : BasePlugin
         ClassInjector.RegisterTypeInIl2Cpp<PaginationBehaviour>();
         ClassInjector.RegisterTypeInIl2Cpp<RulesetEditTab>();
         ClassInjector.RegisterTypeInIl2Cpp<ScrollShowerBehaviour>();
-        ClassInjector.RegisterTypeInIl2Cpp<UpAndDownConsole>();
+        ClassInjector.RegisterTypeInIl2Cpp<UpAndDownConsole>(new RegisterTypeOptions
+        {
+            Interfaces = new[] { typeof(IUsable) }
+        });
         ChatCommandsManager.Initialize();
         HostUtilityAssets.Initialize();
         
