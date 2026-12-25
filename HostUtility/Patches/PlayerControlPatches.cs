@@ -180,7 +180,7 @@ public class PlayerControlPatches
                 case 101:
                     Networking.HandleSyncSettings(__instance, reader);
                     break;
-                case 102:
+                case 106:
                     Networking.HandleKickPlayer(__instance, reader);
                     break;
                 case 104:
