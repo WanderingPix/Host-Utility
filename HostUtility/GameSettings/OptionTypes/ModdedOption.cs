@@ -14,9 +14,9 @@ public abstract class ModdedOption
     public abstract Type OptionType { get; }
     public abstract GameObject Create(GameOptionsMenu menu, Transform parentTransform, ref float y);
     public abstract void Bind(string groupName);
-    public abstract string Serialize();
-    public abstract void SetSerialized(string value);
-    public abstract bool Receive(string value);
+    public virtual string Serialize() {}
+    public virtual void SetSerialized(string value) {}
+    public virtual bool Receive(string value) {}
 }
 
 public abstract class ModdedOption<T> : ModdedOption
