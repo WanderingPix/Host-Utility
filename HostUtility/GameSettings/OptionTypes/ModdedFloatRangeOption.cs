@@ -72,21 +72,32 @@ public class ModdedFloatRangeOption : ModdedOption
         return new FloatRange(min, max);
     }
 
+    private static bool Same(FloatRange a, FloatRange b) =>
+        a != null && b != null && Mathf.Approximately(a.min, b.min) && Mathf.Approximately(a.max, b.max);
+
+    private static string ToText(FloatRange r) =>
+        string.Create(CultureInfo.InvariantCulture, $"{r.min},{r.max}");
+
+    private static FloatRange FromText(string value)
+    {
+        var parts = value.Split(',');
+        return new FloatRange(
+            float.Parse(parts[0], CultureInfo.InvariantCulture),
+            float.Parse(parts[1], CultureInfo.InvariantCulture));
+    }
+
     public void SetValue(FloatRange newValue)
     {
         if (!PlayerControl.LocalPlayer.CanModifySettings(out bool sendRequest)) return;
 
         var constrained = Constrain(newValue.min, newValue.max);
-        var current = Value;
-        if (current != null && Mathf.Approximately(current.min, constrained.min)
-            && Mathf.Approximately(current.max, constrained.max)) return;
+        if (Same(constrained, Value)) return; // don't spam RPCs while dragging
 
         StoredValue = constrained;
 
         if (sendRequest)
         {
-            Networking.CmdSetModdedOption(this,
-                string.Create(CultureInfo.InvariantCulture, $"{constrained.min},{constrained.max}"));
+            Networking.CmdSetModdedOption(this, ToText(constrained));
             return;
         }
 
@@ -96,30 +107,17 @@ public class ModdedFloatRangeOption : ModdedOption
         Networking.RpcSyncModdedOptions(new ModdedOption[] { this });
     }
 
-    public override string Serialize()
-    {
-        var r = Value;
-        return string.Create(CultureInfo.InvariantCulture, $"{r.min},{r.max}");
-    }
+    public override string Serialize() => ToText(Value);
 
-    public override void SetSerialized(string value)
-    {
-        var parts = value.Split(',');
-        SetValue(new FloatRange(
-            float.Parse(parts[0], CultureInfo.InvariantCulture),
-            float.Parse(parts[1], CultureInfo.InvariantCulture)));
-    }
+    public override void SetSerialized(string value) => SetValue(FromText(value));
 
     public override bool Receive(string value)
     {
-        var parts = value.Split(',');
-        var v = Constrain(
-            float.Parse(parts[0], CultureInfo.InvariantCulture),
-            float.Parse(parts[1], CultureInfo.InvariantCulture));
-        if (StoredValue != null && Mathf.Approximately(StoredValue.min, v.min)
-            && Mathf.Approximately(StoredValue.max, v.max)) return false;
+        var parsed = FromText(value);
+        var constrained = Constrain(parsed.min, parsed.max);
+        if (Same(StoredValue, constrained)) return false;
 
-        StoredValue = v;
+        StoredValue = constrained;
         return true;
     }
 
@@ -212,4 +210,4 @@ public class ModdedFloatRangeOption : ModdedOption
         HostUtilityPlugin.Instance.Log.LogInfo($"Bound {OptionType} option {Name}...");
         Init = true;
     }
-}}
+}
