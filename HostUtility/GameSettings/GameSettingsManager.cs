@@ -26,6 +26,19 @@ public static class GameSettingsManager
         {
             foreach (var opt in tab.Options) Options.Add(opt);
         }
+        foreach (var banList in BanListManager.Providers)
+        {
+            Options.Add(banList.IsEnabled);
+            foreach (var opt in banList.Options) Options.Add(opt);
+        }
+        foreach (var g in GameSettingsMenuPatch.topMostAddedOptions)
+        {
+            foreach (var opt in g.Options) Options.Add(opt);
+        }
+        foreach (var g in GameSettingsMenuPatch.appendedOptions)
+        {
+            foreach (var opt in g.Options) Options.Add(opt);
+        }
     }
 
     public static string GetSerializedValues()
