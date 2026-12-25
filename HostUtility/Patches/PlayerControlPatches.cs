@@ -177,10 +177,10 @@ public class PlayerControlPatches
                     PlayerIconsBehaviour.AllIcons.Find(x => x != null && x.owner == __instance)?.ModdedIcon?.SetActive(true);
                     break;
 
-                case 101:
+                case 106:
                     Networking.HandleSyncSettings(__instance, reader);
                     break;
-                case 106:
+                case 103:
                     Networking.HandleKickPlayer(__instance, reader);
                     break;
                 case 104:
