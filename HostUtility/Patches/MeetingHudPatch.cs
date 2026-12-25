@@ -16,7 +16,7 @@ public static class MeetingHudPatch
         int totalSeconds = UnityEngine.Mathf.Max(0, UnityEngine.Mathf.CeilToInt(GameTimerBehaviour.Instance.timeLeft));
         string time = $"{totalSeconds / 60}:{totalSeconds % 60:00}";
 
-        string result = GameTimerOptions.Draw ? "Reaching 0 will lead to a <b>DRAW</b>" : "Reaching 0 will lead to a <b>Crewmate Win</b>";
+        string result = GameTimerOptions.Draw.Value ? "Reaching 0 will lead to a <b>DRAW</b>" : "Reaching 0 will lead to a <b>Crewmate Win</b>";
         PlayerControl.LocalPlayer.RpcSendChat($"◉ Game Timer: {time}\n<size=75%>{result}</size>");
     }
 }
