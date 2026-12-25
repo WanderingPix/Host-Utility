@@ -141,7 +141,12 @@ public class AntiCheatPatch
     public static void PlayerControl_HandleRpc_Prefix(PlayerControl __instance, ref byte callId, ref MessageReader reader)
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        if (!SettingTabSingleton<AnticheatTab>.Instance.CheckCheatRPCs.Value) return;
+        var tab = SettingTabSingleton<AnticheatTab>.Instance;
+        if (tab.StopLobbyCrashes && (callId == (byte)RpcCalls.ReportDeadBody || callId == (byte)RpcCalls.StartMeeting))
+        {
+            if (!IntroCutscene.Instance || !ShipStatus.Instance) AmongUsClient.Instance.KickWithReason(__instance.Data.ClientId, "Attempted Lobby Crash", true);
+        }
+        if (!tab.CheckCheatRPCs.Value) return;
         foreach (byte cheatCallId in CheatRpcDictionary.Keys)
         {
             if (callId == cheatCallId)
