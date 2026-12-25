@@ -142,9 +142,9 @@ public class AntiCheatPatch
     {
         if (!AmongUsClient.Instance.AmHost) return;
         var tab = SettingTabSingleton<AnticheatTab>.Instance;
-        if (tab.StopLobbyCrashes && (callId == (byte)RpcCalls.ReportDeadBody || callId == (byte)RpcCalls.StartMeeting))
+        if (tab.StopLobbyCrashes.Value && (callId == (byte)RpcCalls.ReportDeadBody || callId == (byte)RpcCalls.StartMeeting))
         {
-            if (!IntroCutscene.Instance || !ShipStatus.Instance) AmongUsClient.Instance.KickWithReason(__instance.Data.ClientId, "Attempted Lobby Crash", true);
+            if (IntroCutscene.Instance || !ShipStatus.Instance) AmongUsClient.Instance.KickWithReason(__instance.Data.ClientId, "Attempted Lobby Crash", true);
         }
         if (!tab.CheckCheatRPCs.Value) return;
         foreach (byte cheatCallId in CheatRpcDictionary.Keys)
