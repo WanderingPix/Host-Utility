@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using BepInEx.Configuration;
 using HostUtility.GameSettings.OptionTypes;
+using HostUtility.Utilities;
 
 namespace HostUtility.GameSettings;
 
@@ -20,6 +21,7 @@ public static class GameSettingsManager
 
     public static void Initialize()
     {
+        Options.Clear();
         foreach (var tab in Tabs)
         {
             foreach (var opt in tab.Options) Options.Add(opt);
@@ -28,20 +30,27 @@ public static class GameSettingsManager
 
     public static string GetSerializedValues()
     {
-        string ver = HostUtilityPlugin.Version;
-        string s = ver + "\n";
-        foreach (var opt in Options) s += opt.ConfigEntry.GetSerializedValue() + "\n";
-
-        return s;
+        var values = Options.Select(o => o.ConfigEntry.GetSerializedValue());
+        return string.Join("\n", values.Prepend(HostUtilityPlugin.Version));
     }
 
     public static void SetValues(string data)
     {
-        int i = 0;
-        foreach (var s in Data.Split("\n"))
+        var lines = data.TrimEnd('\n').Split('\n');
+
+        if (lines[0] != HostUtilityPlugin.Version || lines.Length != Options.Count + 1)
+            return;
+
+        for (int i = 0; i < Options.Count; i++)
         {
-            if (valIsNotTheSame) HudManager.Instance.Notifier.AddMessage($"{opt.Name}: <b>{s}</b>")
-            opt.SetSerializedValue(s);
+            var opt = Options[i];
+            var value = lines[i + 1];
+
+            if (opt.ConfigEntry.GetSerializedValue() == value)
+                continue;
+
+            opt.ConfigEntry.SetSerializedValue(value);
+            HudManager.Instance.Notifier.AddMessage($"{opt.Name}: <b>{value}</b>");
         }
     }
 }
