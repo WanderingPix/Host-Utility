@@ -82,13 +82,13 @@ public static class GameStartManagerPatches
             aspectPosition.DistanceFromEdge = new Vector3(0, .75f, 0);
             aspectPosition.AdjustPosition();
         
-            bar.timeText.GetComponent<TextTranslatorTMP>().Destroy();
+            UnityEngine.Object.Destroy(bar.timeText.GetComponent<TextTranslatorTMP>());
             var label = GameObject.Instantiate(bar.timeText, bar.transform);
             label.transform.position += new Vector3(1.5f, 0, 0);
             label.alignment = TextAlignmentOptions.Right;
             label.text = "GAME TIMER";
 
-            bar.AddComponent<GameTimerBehaviour>();
+            bar.gameObject.AddComponent<GameTimerBehaviour>();
         }
     }
 }
