@@ -104,7 +104,7 @@ public class PlayerControlPatches
             && FriendsListManager.Instance != null
             && FriendsListManager.Instance.IsPlayerBlocked(puid))
         {
-            client.KickWithReason(clientId, "Blocked Player", true);
+            client.KickWithReason(clientId, "Blocked Player", false);
         }
     }
 
@@ -166,7 +166,6 @@ public class PlayerControlPatches
     public static void PlayerControl_HandleRpc_Postfix(PlayerControl __instance, byte callId, MessageReader reader)
     {
         if (__instance == null || reader == null) return;
-
         try
         {
             switch (callId)
@@ -176,17 +175,15 @@ public class PlayerControlPatches
                         HandshakeManager.ModdedPlayers.Add(__instance);
                     PlayerIconsBehaviour.AllIcons.Find(x => x != null && x.owner == __instance)?.ModdedIcon?.SetActive(true);
                     break;
-
                 case 106:
                     Networking.HandleSyncSettings(__instance, reader);
                     break;
-                case 103:
+                case 102:
                     Networking.HandleKickPlayer(__instance, reader);
                     break;
                 case 104:
                     Networking.HandlePromotePlayer(__instance, reader);
                     break;
-
                 case 103:
                 {
                     if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) break;
