@@ -5,6 +5,7 @@ using HostUtility.Components;
 using HostUtility.GameSettings;
 using HostUtility.Utilities;
 using UnityEngine;
+using TMPro;
 
 namespace HostUtility.Patches;
 
