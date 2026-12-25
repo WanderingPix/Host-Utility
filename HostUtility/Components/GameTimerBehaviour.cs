@@ -11,14 +11,20 @@ namespace HostUtility.Components;
 public class GameTimerBehaviour(IntPtr ptr) : MonoBehaviour(ptr)
 {
     public static bool Ending { get; private set; }
-
+    public static GameTimerBehaviour Instance { get; private set; }
     private HideAndSeekTimerBar _bar;
     public float timeLeft;
     public float maxTime;
 
     public void Start()
     {
+        if (Instance) 
+        {
+            Destroy(gameObject)
+            return;
+        }
         Ending = false;
+        Instance = this;
         _bar = GetComponent<HideAndSeekTimerBar>();
         timeLeft = maxTime = GameTimerOptions.Duration.Value;
     }
