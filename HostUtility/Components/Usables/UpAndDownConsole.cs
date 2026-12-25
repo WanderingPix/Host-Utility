@@ -18,7 +18,7 @@ public class UpAndDownConsole(IntPtr ptr) : MonoBehaviour(ptr)
     public float UsableDistance => 1.5f;
     public float PercentCool => 0f;
     
-    public void Start
+    public void Start()
     {
         transform.localEulerAngles = new(0, 0, state ? 0f : -180f);
     }
