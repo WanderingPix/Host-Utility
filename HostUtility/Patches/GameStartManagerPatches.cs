@@ -74,7 +74,7 @@ public static class GameStartManagerPatches
         }
         if (GameManager.Instance.IsClassic() && GameTimerOptions.Enabled.Value)
         {
-            var bar = GameObject.Instantiate(GameManagerCreator.Instance.HideAndSeekManagerPrefab.TimerBarPrefab, hud.transform.parent);
+            var bar = GameObject.Instantiate(GameManagerCreator.Instance.HideAndSeekManagerPrefab.TimerBarPrefab, HudManager.Instance.transform.parent);
             bar.timerBarRenderer.material.SetColor("_Color", Color.red);
 
             var aspectPosition = bar.gameObject.GetComponent<AspectPosition>();
