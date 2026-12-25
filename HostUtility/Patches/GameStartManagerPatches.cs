@@ -83,7 +83,7 @@ public static class GameStartManagerPatches
             aspectPosition.AdjustPosition();
         
             bar.timeText.GetComponent<TextTranslatorTMP>().Destroy();
-            label = GameObject.Instantiate(bar.timeText, bar.transform);
+            var label = GameObject.Instantiate(bar.timeText, bar.transform);
             label.transform.position += new Vector3(1.5f, 0, 0);
             label.alignment = TextAlignmentOptions.Right;
             label.text = "GAME TIMER";
