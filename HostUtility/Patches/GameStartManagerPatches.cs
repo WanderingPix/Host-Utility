@@ -4,6 +4,7 @@ using Hazel;
 using HostUtility.Components;
 using HostUtility.GameSettings;
 using HostUtility.Utilities;
+using UnityEngine;
 
 namespace HostUtility.Patches;
 
