@@ -16,8 +16,13 @@ public class UpAndDownConsole(IntPtr ptr) : MonoBehaviour(ptr)
 
     public ImageNames UseIcon => ImageNames.FreeplayButton;
     public float UsableDistance => 1.5f;
-    public float PercentCool => 1f;
-
+    public float PercentCool => 0f;
+    
+    public void Start
+    {
+        transform.localEulerAngles = new(0, 0, state ? 0f : -180f);
+    }
+    
     public void Use()
     {
         CanUse(PlayerControl.LocalPlayer.Data, out var canUse, out _);
@@ -36,9 +41,9 @@ public class UpAndDownConsole(IntPtr ptr) : MonoBehaviour(ptr)
         player.moveable = false;
         player.MyPhysics.body.velocity = Vector2.zero;
 
-        StartCoroutine(Effects.Rotate2D(transform, transform.localEulerAngles.z, state ? -180f : 0f, .7f));
+        StartCoroutine(Effects.Rotate2D(transform, transform.localEulerAngles.z, state ? 0f : -180f, .7f));
 
-        var target = transform.position + (state ? Vector3.down * 2f : Vector3.up);
+        var target = transform.position + (state ? Vector3.down : Vector3.up);
         yield return Effects.Slide2D(player.transform, player.transform.position, target, .7f);
 
         player.moveable = true;
@@ -47,7 +52,7 @@ public class UpAndDownConsole(IntPtr ptr) : MonoBehaviour(ptr)
 
     public void SetOutline(bool on, bool mainTarget)
     {
-        myRend.material.SetFloat("_Outline", on ? 1f : 0f);
+        myRend.material.SetFloat("_Outline", on ? 2f : 0f);
         myRend.material.SetColor("_OutlineColor", Color.white);
         myRend.material.SetColor("_AddColor", mainTarget ? Color.white : Color.clear);
     }
