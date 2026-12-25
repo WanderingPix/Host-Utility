@@ -30,11 +30,11 @@ public static class MapRandomizationOptions
         Add(MapNames.Fungle, FungleWeight);
 
         return maps;
-    }
-    
-    private static void Add(MapNames map, ModdedNumberSliderOption weight)
-    {
-        for (var i = 0; i < Mathf.RoundToInt(weight.Value); i++)
-            maps.Add(map);
+
+        void Add(MapNames map, ModdedNumberSliderOption weight)
+        {
+            for (var i = 0; i < Mathf.RoundToInt(weight.Value); i++)
+                maps.Add(map);
+        }
     }
 }
