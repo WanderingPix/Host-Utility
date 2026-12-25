@@ -229,6 +229,15 @@ public class GameSettingsMenuPatch
                 SabotageOptions.MixUpSab
             ]
         },
+        new()
+        {
+            Name = "Game Timer",
+            Options = [
+                GameTimerOptions.Enabled,
+                GameTimerOptions.Duration,
+                GameTimerOptions.Draw
+            ]
+        }
     ];
     
     [HarmonyPatch(typeof(RolesSettingsMenu), nameof(RolesSettingsMenu.CreateAdvancedSettings))]
