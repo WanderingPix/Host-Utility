@@ -26,7 +26,10 @@ public static class GameSettingsManager
         Options.Clear();
         foreach (var tab in Tabs)
         {
-            foreach (var opt in tab.Options) Options.Add(opt);
+            foreach (var group in tab.OptionGroups)
+            {
+                foreach (var opt in group.Options) Options.Add(opt);
+            }
         }
         foreach (var banList in BanListManager.Providers)
         {
