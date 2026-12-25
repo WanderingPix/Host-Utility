@@ -72,7 +72,7 @@ public static class GameStartManagerPatches
         {
             icon.gameObject.SetActive(false);
         }
-        if (GameManager.Instance.IsClassic() && GameTimerOptions.Enabled.Value)
+        if (GameManager.Instance.IsNormal() && GameTimerOptions.Enabled.Value)
         {
             var bar = GameObject.Instantiate(GameManagerCreator.Instance.HideAndSeekManagerPrefab.TimerBarPrefab, HudManager.Instance.transform.parent);
             bar.timerBarRenderer.material.SetColor("_Color", Color.red);
