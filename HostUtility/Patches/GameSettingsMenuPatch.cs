@@ -197,6 +197,18 @@ public class GameSettingsMenuPatch
         {
             Name = string.Empty,
             Options = [
+                MapRandomizationOptions.Enabled,
+                MapRandomizationOptions.SkeldWeight,
+                MapRandomizationOptions.MiraWeight,
+                MapRandomizationOptions.PolusWeight,
+                MapRandomizationOptions.AirshipWeight,
+                MapRandomizationOptions.FungleWeight
+            ]
+        },
+        new()
+        {
+            Name = "Lobby",
+            Options = [
                 new GameModeOption()
                 {
                     Name = "Game Mode"
