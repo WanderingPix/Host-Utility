@@ -4,6 +4,8 @@ using System.Linq;
 using BepInEx.Configuration;
 using HostUtility.GameSettings.OptionTypes;
 using HostUtility.Utilities;
+using HostUtility.BanListAPI;
+using HostUtility.Patches;
 
 namespace HostUtility.GameSettings;
 
