@@ -24,13 +24,27 @@ public abstract class ModdedOption<T> : ModdedOption
     public Action<T> OnValueChanged;
     private T GetValue()
     {
-        if (AmongUsClient.Instance.AmHost)
+        if (TrackingDataBehaviour.Local.permissions == Permissions.Host)
         {
             if (!Init) Bind(Name);
             return ConfigEntry.Value;
         }
 
         return StoredValue;
+    }
+    public virtual void SetValue(T val)
+    {
+        if (!Init) Bind(Name);
+        ConfigEntry.Value = StoredValue = val;
+        if (PlayerControl.LocalPlayer.CanModifySettings(out bool semdRequest))
+        {
+            if (sendRequest)
+            {
+                //send request for modded opt change.
+                return;
+            }
+            //sync optiojs for all modded clients
+        }
     }
     public override void Bind(string groupName)
     {
