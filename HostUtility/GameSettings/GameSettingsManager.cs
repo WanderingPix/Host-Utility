@@ -45,7 +45,7 @@ public static class GameSettingsManager
 
     public static string GetSerializedValues()
     {
-        var values = Options.Select(o => o.ConfigEntry.GetSerializedValue());
+        var values = Options.Select(o => o.Serialize());
         return string.Join("\n", values.Prepend(HostUtilityPlugin.Version));
     }
 
@@ -61,11 +61,8 @@ public static class GameSettingsManager
             var opt = Options[i];
             var value = lines[i + 1];
 
-            if (opt.ConfigEntry.GetSerializedValue() == value)
-                continue;
-
-            opt.ConfigEntry.SetSerializedValue(value);
-            HudManager.Instance.Notifier.AddMessage($"{opt.Name}: <b>{value}</b>");
+            if (opt.Receive(value))
+                HudManager.Instance.Notifier.AddMessage($"{opt.Name}: <b>{value}</b>");
         }
     }
 }
