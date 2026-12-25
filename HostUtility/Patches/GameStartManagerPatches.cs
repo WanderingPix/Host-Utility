@@ -1,6 +1,7 @@
 using AmongUs.Data;
 using HarmonyLib;
 using Hazel;
+using AmongUs.GameOptions;
 using HostUtility.Components;
 using HostUtility.GameSettings;
 using HostUtility.Utilities;
@@ -61,6 +62,15 @@ public static class GameStartManagerPatches
                 PlayerControl.LocalPlayer.NetId, 103, SendOption.Reliable, AmongUsClient.Instance.HostId);
             AmongUsClient.Instance.FinishRpcImmediately(w);
             return false;
+        }
+        if (MapRandomizationOptions.Enabled.Value)
+        {
+            var map = MapRandomizationOptions.GetRandomMap();
+            var options = GameOptionsManager.Instance.CurrentGameOptions;
+
+            options.SetByte(ByteOptionNames.MapId, (byte)map);
+            GameOptionsManager.Instance.GameHostOptions = options;
+            GameManager.Instance.LogicOptions.SyncOptions();
         }
         return true;
     }
