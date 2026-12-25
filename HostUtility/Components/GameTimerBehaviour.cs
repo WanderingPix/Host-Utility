@@ -20,7 +20,7 @@ public class GameTimerBehaviour(IntPtr ptr) : MonoBehaviour(ptr)
     {
         if (Instance) 
         {
-            Destroy(gameObject)
+            Destroy(gameObject);
             return;
         }
         Ending = false;
