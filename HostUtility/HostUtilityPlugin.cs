@@ -47,6 +47,7 @@ public partial class HostUtilityPlugin : BasePlugin
         ClassInjector.RegisterTypeInIl2Cpp<PaginationBehaviour>();
         ClassInjector.RegisterTypeInIl2Cpp<RulesetEditTab>();
         ClassInjector.RegisterTypeInIl2Cpp<ScrollShowerBehaviour>();
+        ClassInjector.RegisterTypeInIl2Cpp<GameTimerBehaviour>();
         ClassInjector.RegisterTypeInIl2Cpp<UpAndDownConsole>(new RegisterTypeOptions
         {
             Interfaces = new[] { typeof(IUsable) }
