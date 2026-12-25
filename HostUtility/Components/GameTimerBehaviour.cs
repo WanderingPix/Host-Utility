@@ -4,6 +4,7 @@ using AmongUs.GameOptions;
 using BepInEx.Unity.IL2CPP.Utils.Collections;
 using Il2CppInterop.Runtime.Attributes;
 using UnityEngine;
+using HostUtility.GameSettings;
 
 namespace HostUtility.Components;
 
