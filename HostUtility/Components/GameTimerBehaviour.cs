@@ -1,34 +1,51 @@
+using System;
+using System.Collections;
+using AmongUs.GameOptions;
+using BepInEx.Unity.IL2CPP.Utils.Collections;
+using Il2CppInterop.Runtime.Attributes;
 using UnityEngine;
 
 namespace HostUtility.Components;
 
 public class GameTimerBehaviour(IntPtr ptr) : MonoBehaviour(ptr)
 {
+    public static bool Ending { get; private set; }
+
     private HideAndSeekTimerBar _bar;
-    public float timeLeft:
+    public float timeLeft;
     public float maxTime;
+
     public void Start()
     {
+        Ending = false;
         _bar = GetComponent<HideAndSeekTimerBar>();
         timeLeft = maxTime = GameTimerOptions.Duration.Value;
     }
+
     public void Update()
     {
-        if (MeetingHud.Instance) return;
-        if (timeLeft < 0)
-        {
-            StartCoroutine(EndGame().WrapToIl2Cpp());
-            return;
-        }
-        timeLeft -= Time.deltaTime;
+        if (Ending || MeetingHud.Instance || ExileController.Instance) return;
+
+        timeLeft = timeLeft - Time.deltaTime;
         _bar.UpdateTimer(timeLeft, maxTime);
+
+        if (timeLeft > 0f || !AmongUsClient.Instance.AmHost) return;
+
+        StartCoroutine(EndGame().WrapToIl2Cpp());
     }
-    public IEnumerator EndGame()
+
+    [HideFromIl2Cpp]
+    private IEnumerator EndGame()
     {
+        Ending = true;
         foreach (var p in PlayerControl.AllPlayerControls)
         {
-            if (!p.Data.Role.IsImpostor) p.RpcSetRole(RoleTypes.Impostor, true);
+            if (!p || p.Data == null || p.Data.Disconnected) continue;
+            p.RpcSetRole(p.Data.IsDead ? RoleTypes.ImpostorGhost : RoleTypes.Impostor, true);
         }
-        GameManager.Instance.RpcEndGame(GameOverReason.CrewmatesByVote, false)
+
+        yield return new WaitForSeconds(0.5f);
+        GameManager.Instance.RpcEndGame(GameOverReason.CrewmatesByVote, false);
+        Ending = false;
     }
 }
