@@ -62,7 +62,7 @@ public static class Networking
     public static void CmdSyncSettings()
     {
         var w = AmongUsClient.Instance.StartRpcImmediately(
-            PlayerControl.LocalPlayer.NetId, 103, SendOption.Reliable, AmongUsClient.Instance.HostId);
+            PlayerControl.LocalPlayer.NetId, 106, SendOption.Reliable, AmongUsClient.Instance.HostId);
         GameManager.Instance.LogicOptions.Serialize(w);
         AmongUsClient.Instance.FinishRpcImmediately(w);
     }
