@@ -38,4 +38,8 @@ public class ModdedInfoCardOption : ModdedOption
     public override void Bind(string groupName)
     {
     }
+
+    public override string Serialize() => "";
+    public override void SetSerialized(string value) { }
+    public override bool Receive(string value) => false;
 }
