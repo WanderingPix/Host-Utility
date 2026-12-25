@@ -38,10 +38,13 @@ public class GameTimerBehaviour(IntPtr ptr) : MonoBehaviour(ptr)
     private IEnumerator EndGame()
     {
         Ending = true;
-        foreach (var p in PlayerControl.AllPlayerControls)
+        if (GameTimerOptions.Draw.Value)
         {
-            if (!p || p.Data == null || p.Data.Disconnected) continue;
-            p.RpcSetRole(p.Data.IsDead ? RoleTypes.ImpostorGhost : RoleTypes.Impostor, true);
+            foreach (var p in PlayerControl.AllPlayerControls)
+            {
+                if (!p || p.Data == null || p.Data.Disconnected) continue;
+                p.RpcSetRole(p.Data.IsDead ? RoleTypes.ImpostorGhost : RoleTypes.Impostor, true);
+            }
         }
 
         yield return new WaitForSeconds(0.5f);
