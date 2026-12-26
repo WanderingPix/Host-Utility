@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using BepInEx.Unity.IL2CPP.Utils.Collections;
 using HarmonyLib;
+using HostUtility.GameSettings;
 using HostUtility.AUFiles;
 using HostUtility.AUOS;
 using HostUtility.BanListAPI;
@@ -22,7 +23,7 @@ public class MainMenuPatch
     public static void StartPostfix(MainMenuManager __instance)
     {
         BanListManager.Initialize();
-        
+        GameSettingsManager.Initialize();
         var original = Object.FindObjectOfType<VersionShower>();
         if (!original)
             return;
