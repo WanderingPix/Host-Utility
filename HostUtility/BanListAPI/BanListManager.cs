@@ -30,7 +30,6 @@ public static class BanListManager
             }
         }
         Initialized = true;
-        GameSettingsManager.Initialize();
     }
 
     public static string GetMainMenuInfoText()
