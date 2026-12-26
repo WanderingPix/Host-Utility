@@ -22,11 +22,16 @@ public class ChatControllerPatches
         {
             trackingDataBehaviour.chatMessages = trackingDataBehaviour.chatMessages.Append(chatText).ToList();
         }
-        if (!AmongUsClient.Instance.AmHost || sourcePlayer.AmOwner) return;
-
-        if (BanWords.ContainsSwear(chatText) && SettingTabSingleton<ModerationTab>.Instance.BanInappropriateMessages.Value)
+        if (!AmongUsClient.Instance.AmHost) return;
+        
+        var tab = SettingTabSingleton<ModerationTab>.Instance;
+        if (BanWords.ContainsSwear(chatText) && tab.BanInappropriateMessages.Value)
         {
-            AmongUsClient.Instance.KickWithReason(sourcePlayer.Data.ClientId, "Inappropriate Message", "",true);
+            AmongUsClient.Instance.KickWithReason(sourcePlayer.Data.ClientId, "Inappropriate Message", true);
+        }
+        else if (chatText.ToLower() == "start" || chatText.ToLower().Contains("start "))
+        {
+            AmongUsClient.Instance.KickWithReason(sourcePlayer.Data.ClientId, "Saying start", "", true);
         }
     }
 
@@ -53,6 +58,7 @@ public class ChatControllerPatches
     }
 
     public static ChatInputFieldButton cancelButton;
+
     [HarmonyPatch(nameof(ChatController.Awake))]
     [HarmonyPostfix]
     public static void ChatController_Awake_Postfix(ChatController __instance)
