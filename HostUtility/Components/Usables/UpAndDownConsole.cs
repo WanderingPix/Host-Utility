@@ -17,10 +17,11 @@ public class UpAndDownConsole(IntPtr ptr) : MonoBehaviour(ptr)
     public ImageNames UseIcon => ImageNames.FreeplayButton;
     public float UsableDistance => 1.5f;
     public float PercentCool => 0f;
-    
+    public static UpAndDownConsole Instance { get; private set; }
     public void Start()
     {
         transform.localEulerAngles = new(0, 0, state ? 0f : -180f);
+        Instance = this;
     }
     
     public void Use()
