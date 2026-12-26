@@ -11,13 +11,11 @@ namespace HostUtility.Patches;
 [HarmonyPatch]
 public class AntiCheatPatch
 {
-    // Lobby murder & murder spam anticheat
-    
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.MurderPlayer))]
     [HarmonyPostfix]
     public static void PlayerControl_MurderPlayer_Postfix(PlayerControl __instance)
     {
-        if (!AmongUsClient.Instance.AmHost) return;
+        if (TrackingDataBehaviour.Local.permissions != Permissions.Host) return;
         if (!SettingTabSingleton<AnticheatTab>.Instance.RestrictMurderRPC.Value) return;
         var trackingData = __instance.GetComponent<TrackingDataBehaviour>();
         if (trackingData.timeSinceLastMurder < 0.25f)
@@ -28,13 +26,11 @@ public class AntiCheatPatch
         if (LobbyBehaviour.Instance) AmongUsClient.Instance.KickWithReason(__instance.Data.ClientId, "Attempting to murder player in lobby", true);
     }
     
-    // SetColor spam anticheat
-    
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.SetColor))]
     [HarmonyPostfix]
     public static void PlayerControl_SetColor_Postfix(PlayerControl __instance)
     {
-        if (!AmongUsClient.Instance.AmHost) return;
+        if (TrackingDataBehaviour.Local.permissions != Permissions.Host) return;
         if (!SettingTabSingleton<AnticheatTab>.Instance.RestrictSetColorRPC.Value) return;
         var trackingData = __instance.GetComponent<TrackingDataBehaviour>();
         if (trackingData.timeSinceLastSetColor < 0.25f)
@@ -48,7 +44,7 @@ public class AntiCheatPatch
     //[HarmonyPostfix]
     //public static void ShipStatus_UpdateSystem_Postfix(ShipStatus __instance, ref SystemTypes systemType, ref PlayerControl player, ref byte amount)
     //{
-    //    if (!AmongUsClient.Instance.AmHost) return;
+    //    if (TrackingDataBehaviour.Local.permissions != Permissions.Host) return;
     //    var trackingData = player.GetComponent<TrackingDataBehaviour>();
     //    if (trackingData.timeSinceLastUpdateSystem < 0.25f)
     //    {
@@ -57,13 +53,12 @@ public class AntiCheatPatch
     //    else trackingData.timeSinceLastUpdateSystem = 0;
     //}
 
-    // Meeting-call anticheat
-    
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.ReportDeadBody))]
-    public static bool PlayerControl_ReportDeadBody_Postfix(PlayerControl __instance)
+    [HarmonyPrefix]
+    public static bool PlayerControl_ReportDeadBody_Prefix(PlayerControl __instance)
     {
         var amongUsClient = AmongUsClient.Instance;
-        if (!amongUsClient.AmHost) return true;
+        if (TrackingDataBehaviour.Local.permissions != Permissions.Host) return true;
         if (!SettingTabSingleton<AnticheatTab>.Instance.RestrictMeetingRPC.Value) return true;
         
         bool isCheating = false;
@@ -75,28 +70,18 @@ public class AntiCheatPatch
         }
         else if (amongUsClient.GameState == InnerNetClient.GameStates.Started)
         {
+            if (MeetingHud.Instance) return false;
+
             if (GameManager.Instance.IsHideAndSeek())
             {
                 isCheating = true;
                 reason = "Attempting to call meeting in HnS";
             }
 
-            if (MeetingHud.Instance)
+            if (!GameManager.Instance.GameHasStarted)
             {
                 isCheating = true;
-                reason = "Attempting to call meeting in a meeting";
-            }
-            
-            if (IntroCutscene.Instance)
-            {
-                isCheating = true;
-                reason = "Attempting to call meeting in intro cutscene";
-            }
-            
-            if (PlayerControl.LocalPlayer.Data.Role == null)
-            {
-                isCheating = true;
-                reason = "Attempting to call meeting before role gen";
+                reason = "Attempting to call meeting while loading";
             }
         }
 
@@ -107,12 +92,82 @@ public class AntiCheatPatch
         return !isCheating;
     }
     
+    private static Dictionary<byte, byte> Cleaners = new();
+    [HarmonyPatch(typeof(VentilationSystem), nameof(VentilationSystem.UpdateSystem))]
+    [HarmonyPrefix]
+    public static bool VentilationSystem_UpdateSystem_Prefix(PlayerControl player, MessageReader msgReader)
+    {
+        if (TrackingDataBehaviour.Local.permissions != Permissions.Host) return true;
+        if (!SettingTabSingleton<AnticheatTab>.Instance.RestrictVentSystem.Value) return true;
+
+        int start = msgReader.Position;
+        msgReader.ReadUInt16();
+        var op = (VentilationSystem.Operation)msgReader.ReadByte();
+        byte ventId = msgReader.ReadByte();
+        msgReader.Position = start;
+
+        bool exists = false;
+        foreach (var vent in ShipStatus.Instance.AllVents)
+        {
+            if (vent.Id == ventId) exists = true;
+        }
+
+        switch (op)
+        {
+            case VentilationSystem.Operation.Enter:
+            case VentilationSystem.Operation.Move:
+                if (!exists)
+                {
+                    AmongUsClient.Instance.KickWithReason(player.Data.ClientId, "Entering a nonexistent vent", true);
+                    return false;
+                }
+                return !player.Data.IsDead && player.Data.Role.CanVent;
+            case VentilationSystem.Operation.StartCleaning:
+                Cleaners[player.PlayerId] = ventId;
+                return true;
+            case VentilationSystem.Operation.StopCleaning:
+                Cleaners.Remove(player.PlayerId);
+                return true;
+            case VentilationSystem.Operation.BootImpostors:
+                return Cleaners.TryGetValue(player.PlayerId, out var cleaning) && cleaning == ventId;
+            default:
+                return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(SabotageSystemType), nameof(SabotageSystemType.UpdateSystem))]
+    [HarmonyPrefix]
+    public static bool SabotageSystemType_UpdateSystem_Prefix(PlayerControl player)
+    {
+        if (TrackingDataBehaviour.Local.permissions != Permissions.Host) return true;
+        if (!SettingTabSingleton<AnticheatTab>.Instance.RestrictSabotageRPC.Value) return true;
+
+        return !GameManager.Instance.IsHideAndSeek() && RoleManager.IsImpostorRole(player.Data.RoleType);
+    }
+
+    private static Dictionary<SystemTypes, float> LastDoorClose = new();
+    private const float DoorCloseInterval = 25f;
+    [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.CloseDoorsOfType))]
+    [HarmonyPrefix]
+    public static bool ShipStatus_CloseDoorsOfType_Prefix(SystemTypes room)
+    {
+        if (TrackingDataBehaviour.Local.permissions != Permissions.Host) return true;
+        if (!SettingTabSingleton<AnticheatTab>.Instance.RestrictDoorRPC.Value) return true;
+
+        if (GameManager.Instance.IsHideAndSeek() || MeetingHud.Instance) return false;
+
+        if (LastDoorClose.TryGetValue(room, out var last) && Time.time - last < DoorCloseInterval) return false;
+
+        LastDoorClose[room] = Time.time;
+        return true;
+    }
+
     private static Dictionary<PlayerControl, float> MessageCooldowns = new Dictionary<PlayerControl, float>();
     [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChat))]
     [HarmonyPostfix]
     public static void ChatController_AddChat_Postfix(ChatController __instance, ref PlayerControl sourcePlayer)
     {
-        if (!AmongUsClient.Instance.AmHost) return;
+        if (TrackingDataBehaviour.Local.permissions != Permissions.Host) return;
         if (!SettingTabSingleton<AnticheatTab>.Instance.EnforceMessageCooldowns.Value) return;
         if (!MessageCooldowns.TryGetValue(sourcePlayer, out var cooldown))
         {
@@ -124,7 +179,6 @@ public class AntiCheatPatch
         }
     }
 
-    //Checks RPCs sent for cheat menus.
     private static Dictionary<byte, string> CheatRpcDictionary = new()
     {
         { 202, "SlopMenuCrew" },
@@ -140,13 +194,8 @@ public class AntiCheatPatch
     [HarmonyPostfix]
     public static void PlayerControl_HandleRpc_Prefix(PlayerControl __instance, ref byte callId, ref MessageReader reader)
     {
-        if (!AmongUsClient.Instance.AmHost) return;
-        var tab = SettingTabSingleton<AnticheatTab>.Instance;
-        if (tab.StopLobbyCrashes.Value && (callId == (byte)RpcCalls.ReportDeadBody || callId == (byte)RpcCalls.StartMeeting))
-        {
-            if (IntroCutscene.Instance || !ShipStatus.Instance) AmongUsClient.Instance.KickWithReason(__instance.Data.ClientId, "Attempted Lobby Crash", true);
-        }
-        if (!tab.CheckCheatRPCs.Value) return;
+        if (TrackingDataBehaviour.Local.permissions != Permissions.Host) return;
+        if (!SettingTabSingleton<AnticheatTab>.Instance.CheckCheatRPCs.Value) return;
         foreach (byte cheatCallId in CheatRpcDictionary.Keys)
         {
             if (callId == cheatCallId)
