@@ -54,7 +54,6 @@ public partial class HostUtilityPlugin : BasePlugin
         });
         ChatCommandsManager.Initialize();
         HostUtilityAssets.Initialize();
-        GameSettingsManager.Initialize();
         
         UseHostAuthority = Config.Bind<bool>("Advanced", "Use Host Authority", false);
         
