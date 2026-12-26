@@ -6,6 +6,7 @@ using HarmonyLib;
 using HostUtility.BanListAPI;
 using HostUtility.Components;
 using HostUtility.Components.UI;
+using HostUtility.Components.Usables;
 using HostUtility.GameSettings;
 using Il2CppInterop.Runtime.Injection;
 using Il2CppSystem.Runtime.InteropServices;
@@ -13,7 +14,7 @@ using UnityEngine;
 
 namespace HostUtility;
 
-[BepInAutoPlugin("com.missingpixel.hostutility", "Host Utility", "2.2.0")]
+[BepInAutoPlugin("com.missingpixel.hostutility", "Host Utility", "2.3.0")]
 [BepInProcess("Among Us.exe")]
 [BepInDependency("000.nebula.compat", BepInDependency.DependencyFlags.SoftDependency)]
 public partial class HostUtilityPlugin : BasePlugin
@@ -46,8 +47,14 @@ public partial class HostUtilityPlugin : BasePlugin
         ClassInjector.RegisterTypeInIl2Cpp<PaginationBehaviour>();
         ClassInjector.RegisterTypeInIl2Cpp<RulesetEditTab>();
         ClassInjector.RegisterTypeInIl2Cpp<ScrollShowerBehaviour>();
+        ClassInjector.RegisterTypeInIl2Cpp<GameTimerBehaviour>();
+        ClassInjector.RegisterTypeInIl2Cpp<UpAndDownConsole>(new RegisterTypeOptions
+        {
+            Interfaces = new[] { typeof(IUsable) }
+        });
         ChatCommandsManager.Initialize();
         HostUtilityAssets.Initialize();
+        GameSettingsManager.Initialize();
         
         UseHostAuthority = Config.Bind<bool>("Advanced", "Use Host Authority", false);
         

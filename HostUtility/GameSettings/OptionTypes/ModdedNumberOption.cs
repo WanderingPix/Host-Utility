@@ -1,8 +1,5 @@
-using System;
 using AmongUs.GameOptions;
-using BepInEx.Configuration;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace HostUtility.GameSettings.OptionTypes;
 
@@ -20,15 +17,13 @@ public class ModdedNumberOption : ModdedOption<int>
 
     public int MinimumValue { get; set; }
     public int Increment { get; set; }
-
     public string Suffix { get; set; }
-
     public int MaximumValue { get; set; }
 
     public override GameObject Create(GameOptionsMenu __instance, Transform parentTransform, ref float y)
     {
         y -= 0.45f;
-        var optionBehaviour1 = UnityEngine.Object.Instantiate(__instance.numberOptionOrigin, Vector3.zero, Quaternion.identity, __instance.settingsContainer);
+        var optionBehaviour1 = Object.Instantiate(__instance.numberOptionOrigin, Vector3.zero, Quaternion.identity, __instance.settingsContainer);
         optionBehaviour1.transform.localPosition = new Vector3(1f, y, -2f);
         Object.Destroy(optionBehaviour1.TitleText.GetComponent<TextTranslatorTMP>());
         optionBehaviour1.SetClickMask(__instance.ButtonClickMask);
@@ -44,34 +39,38 @@ public class ModdedNumberOption : ModdedOption<int>
         optionBehaviour1.Increment = Increment;
         optionBehaviour1.intOptionName = Int32OptionNames.Invalid;
         optionBehaviour1.floatOptionName = FloatOptionNames.Invalid;
-        
+
         optionBehaviour1.StartCoroutine(Effects.ActionAfterDelay(0.05f, new System.Action(() =>
         {
             optionBehaviour1.MinusBtn.SetInteractable(true);
             optionBehaviour1.PlusBtn.SetInteractable(true);
             optionBehaviour1.TitleText.text = Name;
         })));
+
+        OnValueChanged += value =>
+        {
+            if (optionBehaviour1 == null) return;
+            optionBehaviour1.Value = value;
+            optionBehaviour1.ValueText.text = value + Suffix;
+        };
+
         optionBehaviour1.buttons[0].OnClick = new();
         optionBehaviour1.buttons[0].OnClick.AddListener(new System.Action(() =>
         {
-            optionBehaviour1.Value -= optionBehaviour1.Increment;
-            optionBehaviour1.Value = Mathf.Clamp(optionBehaviour1.Value, optionBehaviour1.ValidRange.min, optionBehaviour1.ValidRange.max);
-            optionBehaviour1.ValueText.text = optionBehaviour1.Value + Suffix;
-            ConfigEntry.Value = (int)optionBehaviour1.Value;
+            SetValue(Mathf.Clamp(Value - Increment, MinimumValue, MaximumValue));
             optionBehaviour1.PlusBtn.SetInteractable(true);
             optionBehaviour1.MinusBtn.SetInteractable(true);
         }));
         optionBehaviour1.buttons[1].OnClick = new();
         optionBehaviour1.buttons[1].OnClick.AddListener(new System.Action(() =>
         {
-            optionBehaviour1.Value += optionBehaviour1.Increment;
-            optionBehaviour1.Value = Mathf.Clamp(optionBehaviour1.Value, optionBehaviour1.ValidRange.min, optionBehaviour1.ValidRange.max);
-            optionBehaviour1.ValueText.text = optionBehaviour1.Value + Suffix;
-            ConfigEntry.Value = (int)optionBehaviour1.Value;
+            SetValue(Mathf.Clamp(Value + Increment, MinimumValue, MaximumValue));
+            optionBehaviour1.PlusBtn.SetInteractable(true);
+            optionBehaviour1.MinusBtn.SetInteractable(true);
         }));
         __instance.Children.Add(optionBehaviour1);
         optionBehaviour1.enabled = false;
-        
+
         return optionBehaviour1.gameObject;
     }
 }

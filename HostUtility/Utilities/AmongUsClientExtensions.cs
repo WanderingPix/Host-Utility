@@ -1,4 +1,7 @@
 using System.Linq;
+using HostUtility.BanListAPI;
+using HostUtility.BanListAPI.Providers;
+using HostUtility.BanListAPI.Providers.Local;
 
 namespace HostUtility;
 
@@ -27,12 +30,19 @@ public static class AmongUsClientExtensions
         var client = AmongUsClient.Instance.GetClient(clientId);
         if (client.Character && client.Character.AmOwner) return;
         if (FriendsListManager.Instance.IsPlayerFriend(client.ProductUserId)) return;
+        
+        if (ban && client.Character && client.Character.Data)
+        {
+            BanListSingleton<LocalBanListProvider>.Instance.AddEntry(
+                LocalBanListEntry.Create(client.Character, reason));
+        }
+
         AmongUsClient.Instance.KickPlayer(clientId, ban);
         if (HudManager.Instance)
         {
             string punishment = ban ? "banned" : "kicked";
             HudManager.Instance.Chat.AddChatWarning($"A player has been {punishment}.<size=60%>" +
-                                                    $"Reason: {reason}");
+                                                $"Reason: {reason}");
         }
     }
 }

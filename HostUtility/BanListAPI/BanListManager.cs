@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using InnerNet;
+using HostUtility.GameSettings;
 
 namespace HostUtility.BanListAPI;
 
@@ -29,6 +30,7 @@ public static class BanListManager
             }
         }
         Initialized = true;
+        GameSettingsManager.Initialize();
     }
 
     public static string GetMainMenuInfoText()

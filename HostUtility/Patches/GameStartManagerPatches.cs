@@ -1,9 +1,12 @@
 using AmongUs.Data;
 using HarmonyLib;
 using Hazel;
+using AmongUs.GameOptions;
 using HostUtility.Components;
 using HostUtility.GameSettings;
 using HostUtility.Utilities;
+using UnityEngine;
+using TMPro;
 
 namespace HostUtility.Patches;
 
@@ -60,6 +63,15 @@ public static class GameStartManagerPatches
             AmongUsClient.Instance.FinishRpcImmediately(w);
             return false;
         }
+        if (MapRandomizationOptions.Enabled.Value)
+        {
+            var map = MapRandomizationOptions.GetRandomMap();
+            var options = GameOptionsManager.Instance.CurrentGameOptions;
+
+            options.SetByte(ByteOptionNames.MapId, (byte)map);
+            GameOptionsManager.Instance.GameHostOptions = options;
+            GameManager.Instance.LogicOptions.SyncOptions();
+        }
         return true;
     }
 
@@ -70,6 +82,24 @@ public static class GameStartManagerPatches
         foreach (var icon in PlayerIconsBehaviour.AllIcons)
         {
             icon.gameObject.SetActive(false);
+        }
+        if (GameManager.Instance.IsNormal() && GameTimerOptions.Enabled.Value)
+        {
+            var bar = GameObject.Instantiate(GameManagerCreator.Instance.HideAndSeekManagerPrefab.TimerBarPrefab, HudManager.Instance.transform.parent);
+            bar.timerBarRenderer.material.SetColor("_Color", Color.red);
+
+            var aspectPosition = bar.gameObject.GetComponent<AspectPosition>();
+            aspectPosition.Alignment = AspectPosition.EdgeAlignments.Top;
+            aspectPosition.DistanceFromEdge = new Vector3(0, .75f, 0);
+            aspectPosition.AdjustPosition();
+        
+            UnityEngine.Object.Destroy(bar.timeText.GetComponent<TextTranslatorTMP>());
+            var label = GameObject.Instantiate(bar.timeText, bar.transform);
+            label.transform.position += new Vector3(1.5f, 0, 0);
+            label.alignment = TextAlignmentOptions.Right;
+            label.text = "GAME TIMER";
+
+            bar.gameObject.AddComponent<GameTimerBehaviour>();
         }
     }
 }

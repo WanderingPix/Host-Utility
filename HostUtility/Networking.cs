@@ -1,6 +1,9 @@
+using System.Collections.Generic;
+using HostUtility.Components;
+using HostUtility.GameSettings;
+using HostUtility.GameSettings.OptionTypes;
 using HostUtility.Utilities;
 using Hazel;
-using HostUtility.Components;
 
 namespace HostUtility;
 
@@ -62,11 +65,11 @@ public static class Networking
     public static void CmdSyncSettings()
     {
         var w = AmongUsClient.Instance.StartRpcImmediately(
-            PlayerControl.LocalPlayer.NetId, 103, SendOption.Reliable, AmongUsClient.Instance.HostId);
+            PlayerControl.LocalPlayer.NetId, 106, SendOption.Reliable, AmongUsClient.Instance.HostId);
         GameManager.Instance.LogicOptions.Serialize(w);
         AmongUsClient.Instance.FinishRpcImmediately(w);
     }
-    
+
     public static void HandleSyncSettings(PlayerControl source, MessageReader reader)
     {
         if (TrackingDataBehaviour.Local.permissions != Permissions.Host) return;
@@ -76,10 +79,73 @@ public static class Networking
         var optionsManager = GameOptionsManager.Instance;
         if (logic == null || optionsManager == null) return;
 
-        HostUtilityPlugin.Instance.Log.LogInfo($"[101] from {source.PlayerId}");
+        HostUtilityPlugin.Instance.Log.LogInfo($"[106] from {source.PlayerId}");
         logic.Deserialize(reader);
         optionsManager.GameHostOptions = optionsManager.CurrentGameOptions;
         logic.SyncOptions();
         HostUtilityPlugin.Instance.Log.LogInfo("DING DING DING!!! SYNCED!!!");
+    }
+
+    public static void CmdSetModdedOption(ModdedOption opt, string value)
+    {
+        int index = GameSettingsManager.Options.IndexOf(opt);
+        if (index < 0) return;
+
+        var w = AmongUsClient.Instance.StartRpcImmediately(
+            PlayerControl.LocalPlayer.NetId, 107, SendOption.Reliable, AmongUsClient.Instance.HostId);
+        w.Write(HostUtilityPlugin.Version);
+        w.Write((byte)index);
+        w.Write(value);
+        AmongUsClient.Instance.FinishRpcImmediately(w);
+    }
+
+    public static void HandleSetModdedOption(PlayerControl source, MessageReader reader)
+    {
+        if (!AmongUsClient.Instance.AmHost || !source.CanModifySettings(out _)) return;
+        if (reader.ReadString() != HostUtilityPlugin.Version) return;
+
+        int index = reader.ReadByte();
+        if (index >= GameSettingsManager.Options.Count) return;
+
+        var opt = GameSettingsManager.Options[index];
+        var value = reader.ReadString();
+        opt.SetSerialized(value);
+        HudManager.Instance.Notifier.AddMessage($"{opt.Name}: <b>{value}</b>");
+    }
+
+    public static void RpcSyncModdedOptions(IReadOnlyList<ModdedOption> options, int targetId = -1, bool notify = true)
+    {
+        if (!AmongUsClient.Instance.AmHost) return;
+
+        var w = AmongUsClient.Instance.StartRpcImmediately(
+            PlayerControl.LocalPlayer.NetId, 108, SendOption.Reliable, targetId);
+        w.Write(HostUtilityPlugin.Version);
+        w.Write(notify);
+        w.WritePacked(options.Count);
+        foreach (var opt in options)
+        {
+            w.Write((byte)GameSettingsManager.Options.IndexOf(opt));
+            w.Write(opt.Serialize());
+        }
+        AmongUsClient.Instance.FinishRpcImmediately(w);
+    }
+
+    public static void HandleSyncModdedOptions(PlayerControl source, MessageReader reader)
+    {
+        if (source.OwnerId != AmongUsClient.Instance.HostId) return;
+        if (reader.ReadString() != HostUtilityPlugin.Version) return;
+
+        bool notify = reader.ReadBoolean();
+        int count = reader.ReadPackedInt32();
+        for (int i = 0; i < count; i++)
+        {
+            int index = reader.ReadByte();
+            var value = reader.ReadString();
+            if (index >= GameSettingsManager.Options.Count) continue;
+
+            var opt = GameSettingsManager.Options[index];
+            if (opt.Receive(value) && notify)
+                HudManager.Instance.Notifier.AddMessage($"{opt.Name}: <b>{value}</b>");
+        }
     }
 }

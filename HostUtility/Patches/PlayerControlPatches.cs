@@ -160,13 +160,12 @@ public class PlayerControlPatches
         if (__instance.AmOwner && (int)TrackingDataBehaviour.Local.permissions < (int)Permissions.Host) return false;
         return true;
     }
-    
+
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.HandleRpc))]
     [HarmonyPostfix]
     public static void PlayerControl_HandleRpc_Postfix(PlayerControl __instance, byte callId, MessageReader reader)
     {
         if (__instance == null || reader == null) return;
-
         try
         {
             switch (callId)
@@ -175,18 +174,11 @@ public class PlayerControlPatches
                     if (!HandshakeManager.ModdedPlayers.Contains(__instance))
                         HandshakeManager.ModdedPlayers.Add(__instance);
                     PlayerIconsBehaviour.AllIcons.Find(x => x != null && x.owner == __instance)?.ModdedIcon?.SetActive(true);
-                    break;
-
-                case 101:
-                    Networking.HandleSyncSettings(__instance, reader);
+                    Networking.RpcSyncModdedOptions(GameSettingsManager.Options, __instance.OwnerId, false);
                     break;
                 case 102:
                     Networking.HandleKickPlayer(__instance, reader);
                     break;
-                case 104:
-                    Networking.HandlePromotePlayer(__instance, reader);
-                    break;
-
                 case 103:
                 {
                     if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) break;
@@ -194,6 +186,18 @@ public class PlayerControlPatches
                     if (player != null && player.CanStartGame(out _)) GameStartManager.Instance?.StartButton.ReceiveClickUp();
                     break;
                 }
+                case 104:
+                    Networking.HandlePromotePlayer(__instance, reader);
+                    break;
+                case 106:
+                    Networking.HandleSyncSettings(__instance, reader);
+                    break;
+                case 107:
+                    Networking.HandleSetModdedOption(__instance, reader);
+                    break;
+                case 108:
+                    Networking.HandleSyncModdedOptions(__instance, reader);
+                    break;
             }
         }
         catch (Exception e)
@@ -201,4 +205,4 @@ public class PlayerControlPatches
             HostUtilityPlugin.Instance.Log.LogError($"HandleRpc {callId} from {__instance.PlayerId} failed: {e}");
         }
     }
-}   
+}

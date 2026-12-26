@@ -9,6 +9,7 @@ public abstract class GameSettingsTab
 {
     public abstract string Name { get; }
     public virtual Color DisplayColor { get; } = new(0.2f, 0, 0.6f);
+    public virtual bool ShowOnUI { get; } = true;
     public abstract List<OptionGroup> OptionGroups { get; }
     public virtual void CreateSettings(GameOptionsMenu gameOptionsMenu, Transform parentTransform, out float y)
     {

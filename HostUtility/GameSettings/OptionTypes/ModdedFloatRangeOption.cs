@@ -1,5 +1,7 @@
 using System;
+using System.Globalization;
 using BepInEx.Configuration;
+using HostUtility.Utilities;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;
 using UnityEngine.Events;
@@ -47,7 +49,9 @@ public class ModdedFloatRangeOption : ModdedOption
             if (!Init) Bind(Name);
             return Constrain(MinEntry.Value, MaxEntry.Value);
         }
-        return StoredValue;
+
+        // Default until the host has synced
+        return StoredValue ?? DefaultValue;
     }
 
     private FloatRange Constrain(float min, float max)
@@ -68,17 +72,53 @@ public class ModdedFloatRangeOption : ModdedOption
         return new FloatRange(min, max);
     }
 
+    private static bool Same(FloatRange a, FloatRange b) =>
+        a != null && b != null && Mathf.Approximately(a.min, b.min) && Mathf.Approximately(a.max, b.max);
+
+    private static string ToText(FloatRange r) =>
+        string.Create(CultureInfo.InvariantCulture, $"{r.min},{r.max}");
+
+    private static FloatRange FromText(string value)
+    {
+        var parts = value.Split(',');
+        return new FloatRange(
+            float.Parse(parts[0], CultureInfo.InvariantCulture),
+            float.Parse(parts[1], CultureInfo.InvariantCulture));
+    }
+
     public void SetValue(FloatRange newValue)
     {
-        var constrained = Constrain(newValue.min, newValue.max);
+        if (!PlayerControl.LocalPlayer.CanModifySettings(out bool sendRequest)) return;
 
-        if (AmongUsClient.Instance.AmHost)
-        {
-            if (!Init) Bind(Name);
-            MinEntry.Value = constrained.min;
-            MaxEntry.Value = constrained.max;
-        }
+        var constrained = Constrain(newValue.min, newValue.max);
+        if (Same(constrained, Value)) return; // don't spam RPCs while dragging
+
         StoredValue = constrained;
+
+        if (sendRequest)
+        {
+            Networking.CmdSetModdedOption(this, ToText(constrained));
+            return;
+        }
+
+        if (!Init) Bind(Name);
+        MinEntry.Value = constrained.min;
+        MaxEntry.Value = constrained.max;
+        Networking.RpcSyncModdedOptions(new ModdedOption[] { this });
+    }
+
+    public override string Serialize() => ToText(Value);
+
+    public override void SetSerialized(string value) => SetValue(FromText(value));
+
+    public override bool Receive(string value)
+    {
+        var parsed = FromText(value);
+        var constrained = Constrain(parsed.min, parsed.max);
+        if (Same(StoredValue, constrained)) return false;
+
+        StoredValue = constrained;
+        return true;
     }
 
     private static string Format(FloatRange r) => $"{r.min:0.##} - {r.max:0.##}";
@@ -164,10 +204,10 @@ public class ModdedFloatRangeOption : ModdedOption
 
     public override void Bind(string groupName)
     {
-        HostUtilityPlugin.Instance.Log.LogInfo($"Binding {OptionType.ToString()} option {Name}...");
+        HostUtilityPlugin.Instance.Log.LogInfo($"Binding {OptionType} option {Name}...");
         MinEntry = HostUtilityPlugin.Instance.Config.Bind(OptionType.Name + " Options", Name + " - Minimum", DefaultValue.min);
         MaxEntry = HostUtilityPlugin.Instance.Config.Bind(OptionType.Name + " Options", Name + " - Maximum", DefaultValue.max);
-        HostUtilityPlugin.Instance.Log.LogInfo($"Bound {OptionType.ToString()} option {Name}...");
+        HostUtilityPlugin.Instance.Log.LogInfo($"Bound {OptionType} option {Name}...");
         Init = true;
     }
 }
