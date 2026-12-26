@@ -16,6 +16,9 @@ public class AnticheatTab : GameSettingsTab
                 RestrictMurderRPC,
                 RestrictSetColorRPC,
                 RestrictMeetingRPC,
+                RestrictVentSystem,
+                RestrictSabotageRPC,
+                RestrictDoorRPC,
                 EnforceMessageCooldowns,
                 StopLobbyCrashes
             ]
@@ -27,10 +30,16 @@ public class AnticheatTab : GameSettingsTab
         new ModdedBoolOption("Restrict SetColor RPC", false);
     public ModdedBoolOption RestrictMeetingRPC = 
         new ModdedBoolOption("Restrict Meeting RPC", true);
+    public ModdedBoolOption RestrictVentSystem = 
+        new ModdedBoolOption("Restrict Vent System", true);
+    public ModdedBoolOption RestrictSabotageRPC = 
+        new ModdedBoolOption("Restrict Sabotage RPC", true);
+    public ModdedBoolOption RestrictDoorRPC = 
+        new ModdedBoolOption("Restrict Door RPC", true);
     public ModdedBoolOption CheckCheatRPCs = 
         new ModdedBoolOption("Check For Known Cheats", true);
     public ModdedBoolOption EnforceMessageCooldowns = 
-        new ModdedBoolOption("Enforce For Known Cheats", false);
+        new ModdedBoolOption("Enforce Message Cooldowns", false);
     public ModdedBoolOption StopLobbyCrashes = 
         new ModdedBoolOption("Stop Lobby Crashes", true);
 }
