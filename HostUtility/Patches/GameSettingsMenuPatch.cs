@@ -265,6 +265,7 @@ public class GameSettingsMenuPatch
 
     public static void InitOption(NumberOption numOption, bool isRoleSetting = false)
     {
+        if (isRoleSetting) numOption.buttons[1].ClickMask = null;
         if (!LockedIntOptions.Contains(numOption.intOptionName))
         {
             var unlockBtn = Object.Instantiate(numOption.buttons[1], numOption.buttons[1].transform.parent, true);
