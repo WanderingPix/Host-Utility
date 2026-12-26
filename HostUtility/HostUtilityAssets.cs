@@ -40,7 +40,7 @@ public static class HostUtilityAssets
             FavoriteShine = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.StarShine.png", typeof(HostUtilityAssets).Assembly, 100);
             White = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.White.png", typeof(HostUtilityAssets).Assembly, 100);
             ArrowConsole = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.ArrowConsole.png", typeof(HostUtilityAssets).Assembly, 256);
-            CommandButton = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.CommandsButton.png", typeof(HostUtilityAssets).Assembly, 256);
+            CommandButton = SpriteTools.LoadSpriteFromPath("HostUtility.Resources.CommandsButton.png", typeof(HostUtilityAssets).Assembly, 100);
             _bundle.hideFlags = SuggestionsMenuPrefab!.hideFlags =
                 ArgumentsMenuPrefab!.hideFlags = HideFlags.DontUnloadUnusedAsset;
         }
