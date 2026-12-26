@@ -4,6 +4,7 @@ using HostUtility.Components;
 using HostUtility.Components.UI;
 using HostUtility.GameSettings;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace HostUtility.Patches;
 
