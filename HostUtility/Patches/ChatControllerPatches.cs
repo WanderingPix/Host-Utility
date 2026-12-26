@@ -85,10 +85,8 @@ public class ChatControllerPatches
     {
         var button = Object.Instantiate(chat.openKeyboardButton, chat.openKeyboardButton.transform.parent)
             .GetComponent<PassiveButton>();
-        var rolloverRend = button.GetComponent<SpriteRenderer>();
-        rolloverRend.sprite = HostUtilityAssets.CommandButton;
-        rolloverRend.size = Vector3.one;
-        button.transform.GetChild(0).GetComponent<SpriteRenderer>().sprite = Assets.GetEmojiButton();
+        
+        button.transform.GetChild(0).GetComponent<SpriteRenderer>().sprite = HostUtilityAssets.CommandButton;
         button.gameObject.SetActive(true);
         button.name = "CmdButton";
         var pos = chat.openKeyboardButton.transform.localPosition;
