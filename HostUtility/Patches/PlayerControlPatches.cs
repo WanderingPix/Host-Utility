@@ -52,6 +52,8 @@ public class PlayerControlPatches
 
             RunHostChecks(__instance);
         })));
+
+        __instance.gameObject.AddComponent<AntiAfkBehaviour>().enabled = GameSettingSingleton<ModerationTab>.Instance.AntiAfkEnabled.Value;
     }
 
     private static void RunHostChecks(PlayerControl player)
