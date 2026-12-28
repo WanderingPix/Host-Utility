@@ -27,7 +27,7 @@ public class AntiAfkBehaviour : MonoBehaviour
 
     public void Reset()
     {
-        afkTimer = SettingTabSingleton<ModerationTab>.Instance.AfkMaxTime;
+        afkTimer = SettingTabSingleton<ModerationTab>.Instance.AfkMaxTime.Value;
     }
 
     public void Update()
