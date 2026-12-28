@@ -3,10 +3,10 @@ using HostUtility.Utilities;
 using InnerNet;
 using UnityEngine;
 using HostUtility.GameSettings;
-
+using System:
 namespace HostUtility.Components;
 
-public class AntiAfkBehaviour : MonoBehaviour
+public class AntiAfkBehaviour(IntPtr ptr) : MonoBehaviour(ptr)
 {
     public float afkTimer;
     private PlayerControl pc;
