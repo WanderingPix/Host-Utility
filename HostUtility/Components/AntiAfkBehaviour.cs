@@ -17,6 +17,8 @@ public class AntiAfkBehaviour : MonoBehaviour
 
     public void Awake()
     {
+        pc = GetComponent<PlayerControl>();
+        phys = GetComponent<PlayerPhysics>();
         Reset();
         All.Add(this);
     }
