@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using HostUtility.BanListAPI;
 using HostUtility.GameSettings.OptionTypes;
-using NostUtility.Components;
+using HostUtility.Components;
 using UnityEngine;
 
 namespace HostUtility.GameSettings;
