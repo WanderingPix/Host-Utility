@@ -3,7 +3,7 @@ using HostUtility.Utilities;
 using InnerNet;
 using UnityEngine;
 using HostUtility.GameSettings;
-using System:
+using System;
 namespace HostUtility.Components;
 
 public class AntiAfkBehaviour(IntPtr ptr) : MonoBehaviour(ptr)
