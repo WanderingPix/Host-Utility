@@ -12,9 +12,17 @@ public class AntiAfkBehaviour : MonoBehaviour
     private PlayerPhysics phys;
     private Vector2 cachedPosition;
 
+    public static List<AntiAfkBehaviour> All = new();
+
     public void Awake()
     {
         Reset();
+        All.Add(this);
+    }
+
+    public void OnDestroy()
+    {
+        All.Remove(this);
     }
 
     public void Reset()
