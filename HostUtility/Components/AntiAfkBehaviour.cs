@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using HostUtility.Utilities;
 using InnerNet;
 using UnityEngine;
+using HostUtility.GameSettings;
 
 namespace HostUtility.Components;
 
