@@ -33,6 +33,14 @@ public class ModerationTab : GameSettingsTab
             Options = [
                 DisableR1ButtonPresses
             ]
+        },
+        new OptionGroup()
+        {
+            Name = "Inactivity",
+            Options = [
+                AntiAfkEnabled,
+                AfkMaxTime
+            ]
         }
     ];
 
@@ -66,4 +74,16 @@ public class ModerationTab : GameSettingsTab
         RoundToInt = true
     };
     public ModdedBoolOption DontSayStartYouLittleShit = new ModdedBoolOption("Ban 'Start' Messages", false);
+    public ModdedNumberOption AfkMaxTime = new ModdedNumberOption("Max Inactivity Period", 60, 30, 120, 15, "s");
+    public ModdedBoolOption AntiAfkEnabled = 
+        new ModdedBoolOption("Kick Inactive Players", false)
+        {
+            OnValueChanged = value =>
+            {
+                foreach (var behaviour in AntiAfkBehaviour.All)
+                {
+                    behaviour.gameObject.SetActive(value);
+                }
+            }
+        };
 }
