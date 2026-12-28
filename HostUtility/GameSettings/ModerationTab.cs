@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HostUtility.BanListAPI;
 using HostUtility.GameSettings.OptionTypes;
+using NostUtility.Components;
 using UnityEngine;
 
 namespace HostUtility.GameSettings;
@@ -82,7 +83,7 @@ public class ModerationTab : GameSettingsTab
             {
                 foreach (var behaviour in AntiAfkBehaviour.All)
                 {
-                    behaviour.gameObject.SetActive(value);
+                    behaviour.enabled = value;
                 }
             }
         };
