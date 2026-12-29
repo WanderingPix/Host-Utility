@@ -167,6 +167,7 @@ public class PlayerControlPatches
     [HarmonyPostfix]
     public static void PlayerControl_HandleRpc_Postfix(PlayerControl __instance, byte callId, MessageReader reader)
     {
+        __instance.GetComponent<AntiAfkBehaviour>().OnHandleRpc((RpcCalls) callId);
         if (__instance == null || reader == null) return;
         try
         {
