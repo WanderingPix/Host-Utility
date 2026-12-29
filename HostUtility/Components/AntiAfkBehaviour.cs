@@ -10,7 +10,6 @@ public class AntiAfkBehaviour(IntPtr ptr) : MonoBehaviour(ptr)
 {
     public float afkTimer;
     private PlayerControl pc;
-    private PlayerPhysics phys;
     private Vector2 cachedPosition;
 
     public static List<AntiAfkBehaviour> All = new();
@@ -18,7 +17,6 @@ public class AntiAfkBehaviour(IntPtr ptr) : MonoBehaviour(ptr)
     public void Awake()
     {
         pc = GetComponent<PlayerControl>();
-        phys = GetComponent<PlayerPhysics>();
         Reset();
         All.Add(this);
     }
