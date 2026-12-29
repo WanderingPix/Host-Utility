@@ -35,7 +35,8 @@ public class AntiAfkBehaviour(IntPtr ptr) : MonoBehaviour(ptr)
 
     public void Update()
     {
-        if (MeetingHud.Instance || ExileController.Instance || IntroCutscene.Instance || pc.AmOwner) return;
+        if (MeetingHud.Instance || ExileController.Instance || IntroCutscene.Instance || 
+            pc.AmOwner || pc.Data.IsDead) return;
         afkTimer -= Time.deltaTime;
         if (afkTimer < 0) Kick();
     }
