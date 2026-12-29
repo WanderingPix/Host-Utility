@@ -73,7 +73,7 @@ public class AdvancedTab : GameSettingsTab
     public ModdedNumberOption GameStartCountdown = 
         new ModdedNumberOption("Game Start Countdown", 5, 0, 25, 5, "s");
     public ModdedBoolOption AutoStartEnabled =
-        new ModdedBoolOption("Auto Start", false);
+        new ModdedBoolOption("Auto Start Enabled", false);
     public ModdedNumberOption AutoStartPlayerCount =
         new ModdedNumberOption("Required Player Count", 12, 4, 15, 1, "");
 }
