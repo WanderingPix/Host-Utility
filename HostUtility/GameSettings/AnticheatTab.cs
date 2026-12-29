@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using HostUtility.GameSettings.OptionTypes;
+using HostUtility.Components;
 using UnityEngine;
 
 namespace HostUtility.GameSettings;
@@ -20,7 +21,8 @@ public class AnticheatTab : GameSettingsTab
                 RestrictSabotageRPC,
                 RestrictDoorRPC,
                 EnforceMessageCooldowns,
-                StopLobbyCrashes
+                StopLobbyCrashes,
+                AntiNoClip
             ]
         }
     ];
@@ -42,4 +44,15 @@ public class AnticheatTab : GameSettingsTab
         new ModdedBoolOption("Enforce Message Cooldowns", false);
     public ModdedBoolOption StopLobbyCrashes = 
         new ModdedBoolOption("Stop Lobby Crashes", true);
+    public ModdedBoolOption AntiNoClip = 
+        new ModdedBoolOption("Restrict Clipping Through Walls", false)
+        {
+            OnValueChanged = value =>
+            {
+                foreach (var behaviour in AntiNoclipBehaviour.All)
+                {
+                    behaviour.enabled = value;
+                }
+            }
+        };
 }

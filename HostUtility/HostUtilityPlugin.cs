@@ -14,7 +14,7 @@ using UnityEngine;
 
 namespace HostUtility;
 
-[BepInAutoPlugin("com.missingpixel.hostutility", "Host Utility", "2.3.1")]
+[BepInAutoPlugin("com.missingpixel.hostutility", "Host Utility", "2.4.0")]
 [BepInProcess("Among Us.exe")]
 [BepInDependency("000.nebula.compat", BepInDependency.DependencyFlags.SoftDependency)]
 public partial class HostUtilityPlugin : BasePlugin
@@ -48,6 +48,8 @@ public partial class HostUtilityPlugin : BasePlugin
         ClassInjector.RegisterTypeInIl2Cpp<RulesetEditTab>();
         ClassInjector.RegisterTypeInIl2Cpp<ScrollShowerBehaviour>();
         ClassInjector.RegisterTypeInIl2Cpp<GameTimerBehaviour>();
+        ClassInjector.RegisterTypeInIl2Cpp<AntiAfkBehaviour>();
+        ClassInjector.RegisterTypeInIl2Cpp<AntiNoclipBehaviour>();
         ClassInjector.RegisterTypeInIl2Cpp<UpAndDownConsole>(new RegisterTypeOptions
         {
             Interfaces = new[] { typeof(IUsable) }

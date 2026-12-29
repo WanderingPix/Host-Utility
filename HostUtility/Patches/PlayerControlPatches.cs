@@ -33,6 +33,9 @@ public class PlayerControlPatches
 
             __instance.StartCoroutine(Effects.ActionAfterDelay(StartupDelay, new Action(() =>
             {
+                __instance.gameObject.AddComponent<AntiAfkBehaviour>().enabled = SettingTabSingleton<ModerationTab>.Instance.AntiAfkEnabled.Value;
+        __instance.gameObject.AddComponent<AntiNoclipBehaviour>().enabled = SettingTabSingleton<AnticheatTab>.Instance.AntiNoClip.Value;
+                
                 if (iconContainer == null || __instance == null) return;
                 iconContainer.AddComponent<PlayerIconsBehaviour>().Initialize(__instance);
             })));
@@ -165,6 +168,7 @@ public class PlayerControlPatches
     [HarmonyPostfix]
     public static void PlayerControl_HandleRpc_Postfix(PlayerControl __instance, byte callId, MessageReader reader)
     {
+        __instance.GetComponent<AntiAfkBehaviour>().OnHandleRpc((RpcCalls) callId);
         if (__instance == null || reader == null) return;
         try
         {

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HostUtility.BanListAPI;
 using HostUtility.GameSettings.OptionTypes;
+using HostUtility.Components;
 using UnityEngine;
 
 namespace HostUtility.GameSettings;
@@ -32,6 +33,14 @@ public class ModerationTab : GameSettingsTab
             Name = "Toxic Behaviours",
             Options = [
                 DisableR1ButtonPresses
+            ]
+        },
+        new OptionGroup()
+        {
+            Name = "Inactivity",
+            Options = [
+                AntiAfkEnabled,
+                AfkMaxTime
             ]
         }
     ];
@@ -65,5 +74,17 @@ public class ModerationTab : GameSettingsTab
         MinDistance = 5,
         RoundToInt = true
     };
-    public ModdedBoolOption DontSayStartYouLittleShit = new ModdedBoolOption("Ban 'Start' Messages", false);
+    public ModdedBoolOption DontSayStartYouLittleShit = new ModdedBoolOption("Ban Start Messages", false);
+    public ModdedNumberOption AfkMaxTime = new ModdedNumberOption("Max Inactivity Period", 60, 30, 120, 15, "s");
+    public ModdedBoolOption AntiAfkEnabled = 
+        new ModdedBoolOption("Kick Inactive Players", false)
+        {
+            OnValueChanged = value =>
+            {
+                foreach (var behaviour in AntiAfkBehaviour.All)
+                {
+                    behaviour.enabled = value;
+                }
+            }
+        };
 }
