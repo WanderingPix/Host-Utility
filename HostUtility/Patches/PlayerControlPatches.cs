@@ -54,6 +54,7 @@ public class PlayerControlPatches
         })));
 
         __instance.gameObject.AddComponent<AntiAfkBehaviour>().enabled = SettingTabSingleton<ModerationTab>.Instance.AntiAfkEnabled.Value;
+        __instance.gameObject.AddComponent<AntiNoclipBehaviour>().enabled = SettingTabSingleton<AnticheatTab>.Instance.AntiNoClip.Value;
     }
 
     private static void RunHostChecks(PlayerControl player)
