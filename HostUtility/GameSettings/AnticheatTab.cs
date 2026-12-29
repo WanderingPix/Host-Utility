@@ -42,4 +42,15 @@ public class AnticheatTab : GameSettingsTab
         new ModdedBoolOption("Enforce Message Cooldowns", false);
     public ModdedBoolOption StopLobbyCrashes = 
         new ModdedBoolOption("Stop Lobby Crashes", true);
+    public ModdedBoolOption AntiNoClip = 
+        new ModdedBoolOption("Restrict Clipping Through Walls", false)
+        {
+            OnValueChanged = value =>
+            {
+                foreach (var behaviour in AntiNoClipBehaviour.All)
+                {
+                    behaviour.enabled = value;
+                }
+            }
+        };
 }
