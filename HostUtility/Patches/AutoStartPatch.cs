@@ -1,6 +1,7 @@
 using HarmonyLib;
 using HostUtility.Components;
 using InnerNet;
+using HostUtility.Components;
 
 namespace HostUtility.Patches;
 
