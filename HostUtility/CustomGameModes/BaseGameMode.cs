@@ -37,10 +37,7 @@ public abstract class BaseGameMode
     {
     }
 
-    public abstract bool CheckGameEnd()
-
-    return false;
-    }
+    public abstract bool CheckGameEnd();
 
     public virtual List<PlayerControl> GetAlivePlayers()
     {
