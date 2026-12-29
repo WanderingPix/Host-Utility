@@ -48,7 +48,7 @@ public class AnticheatTab : GameSettingsTab
         {
             OnValueChanged = value =>
             {
-                foreach (var behaviour in AntiNoClipBehaviour.All)
+                foreach (var behaviour in AntiNoclipBehaviour.All)
                 {
                     behaviour.enabled = value;
                 }
