@@ -22,6 +22,8 @@ public abstract class BaseGameMode
 
     public virtual bool OnMurder(PlayerControl killer, PlayerControl target) => true;
 
+    public virtual bool CanStartMeeting(PlayerControl player, NetworkedPlayerInfo target) => true;
+    
     public virtual void OnMeetingStart()
     {
         
