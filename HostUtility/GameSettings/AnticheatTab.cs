@@ -21,7 +21,8 @@ public class AnticheatTab : GameSettingsTab
                 RestrictSabotageRPC,
                 RestrictDoorRPC,
                 EnforceMessageCooldowns,
-                StopLobbyCrashes
+                StopLobbyCrashes,
+                AntiNoClip
             ]
         }
     ];
