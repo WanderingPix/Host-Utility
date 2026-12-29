@@ -93,6 +93,13 @@ public static class GameModePatches
         GameModeManager.ActiveMode.OnMeetingEnd();
         GameModeManager.ActiveMode.OnRoundStart(roundIndex);
     }
+
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.ReportDeadBody))]
+    public static bool ReportDeadBodyPrefix(PlayerControl __instance, NetworkedPlayerInfo target)
+    {
+        return !IsCustomMode() || GameModeManager.ActiveMode.CanStartMeeting(__instance, target);
+    }
 }
 
 [HarmonyPatch]
