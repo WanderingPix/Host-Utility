@@ -12,7 +12,7 @@ public static class AutoStartPatches
     [HarmonyPostfix]
     public static void OnPlayerJoined_Postfix([HarmonyArgument(0)] ClientData client)
     {
-        var tab = SettingsTabSingleton<AdvancedTab>.Instance;
+        var tab = SettingTabSingleton<AdvancedTab>.Instance;
         if (!tab.AutoStartEnabled.Value) return;
         if (TrackingDataBehaviour.Local.permissions != Permissions.Host) return;
 
