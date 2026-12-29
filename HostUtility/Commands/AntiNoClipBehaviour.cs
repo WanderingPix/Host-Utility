@@ -13,13 +13,21 @@ public class AntiNoclipBehaviour(IntPtr ptr) : MonoBehaviour(ptr)
     private const float HitLifetime = 60f;
     private const int MaxHits = 60;
 
+    public static readonly List<AntiNoclipBehaviour> All = new();
+
     private readonly Queue<float> hits = new();
     private PlayerControl pc;
     private Vector2 cachedPosition;
     private float activeTime;
     private bool noclipping;
 
-    public void Awake() => pc = GetComponent<PlayerControl>();
+    public void Awake()
+    {
+        pc = GetComponent<PlayerControl>();
+        All.Add(this);
+    }
+
+    public void OnDestroy() => All.Remove(this);
 
     public void FixedUpdate()
     {
