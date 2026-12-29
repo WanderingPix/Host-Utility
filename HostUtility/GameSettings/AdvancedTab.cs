@@ -18,7 +18,14 @@ public class AdvancedTab : GameSettingsTab
                 ShowPlayerPlatforms
             ]
         },
-        
+        new OptionGroup()
+        {
+            Name = "Auto Start",
+            Options = [
+                AutoStartEnabled,
+                AutoStartPlayerCount
+            ]
+        },
         new OptionGroup()
         {
             Name = "Game Flow",
@@ -65,4 +72,8 @@ public class AdvancedTab : GameSettingsTab
         new ModdedBoolOption("Disable Game End", false);
     public ModdedNumberOption GameStartCountdown = 
         new ModdedNumberOption("Game Start Countdown", 5, 0, 25, 5, "s");
+    public ModdedBoolOption AutoStartEnabled =
+        new ModdedBoolOption("Auto Start", false);
+    public ModdedNumberOption AutoStartPlayerCount =
+        new ModdedNumberOption("Required Player Count", 12, 4, 15, 1, "");
 }
