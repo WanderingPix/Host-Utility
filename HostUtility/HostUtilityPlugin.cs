@@ -49,6 +49,7 @@ public partial class HostUtilityPlugin : BasePlugin
         ClassInjector.RegisterTypeInIl2Cpp<ScrollShowerBehaviour>();
         ClassInjector.RegisterTypeInIl2Cpp<GameTimerBehaviour>();
         ClassInjector.RegisterTypeInIl2Cpp<AntiAfkBehaviour>();
+        ClassInjector.RegisterTypeInIl2Cpp<AntiNoclipBehaviour>();
         ClassInjector.RegisterTypeInIl2Cpp<UpAndDownConsole>(new RegisterTypeOptions
         {
             Interfaces = new[] { typeof(IUsable) }
