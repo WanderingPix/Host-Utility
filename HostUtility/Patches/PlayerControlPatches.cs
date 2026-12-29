@@ -33,6 +33,9 @@ public class PlayerControlPatches
 
             __instance.StartCoroutine(Effects.ActionAfterDelay(StartupDelay, new Action(() =>
             {
+                __instance.gameObject.AddComponent<AntiAfkBehaviour>().enabled = SettingTabSingleton<ModerationTab>.Instance.AntiAfkEnabled.Value;
+        __instance.gameObject.AddComponent<AntiNoclipBehaviour>().enabled = SettingTabSingleton<AnticheatTab>.Instance.AntiNoClip.Value;
+                
                 if (iconContainer == null || __instance == null) return;
                 iconContainer.AddComponent<PlayerIconsBehaviour>().Initialize(__instance);
             })));
@@ -52,9 +55,6 @@ public class PlayerControlPatches
 
             RunHostChecks(__instance);
         })));
-
-        __instance.gameObject.AddComponent<AntiAfkBehaviour>().enabled = SettingTabSingleton<ModerationTab>.Instance.AntiAfkEnabled.Value;
-        __instance.gameObject.AddComponent<AntiNoclipBehaviour>().enabled = SettingTabSingleton<AnticheatTab>.Instance.AntiNoClip.Value;
     }
 
     private static void RunHostChecks(PlayerControl player)
