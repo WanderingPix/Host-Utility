@@ -74,7 +74,7 @@ public class ModerationTab : GameSettingsTab
         MinDistance = 5,
         RoundToInt = true
     };
-    public ModdedBoolOption DontSayStartYouLittleShit = new ModdedBoolOption("Ban 'Start' Messages", false);
+    public ModdedBoolOption DontSayStartYouLittleShit = new ModdedBoolOption("Ban Start Messages", false);
     public ModdedNumberOption AfkMaxTime = new ModdedNumberOption("Max Inactivity Period", 60, 30, 120, 15, "s");
     public ModdedBoolOption AntiAfkEnabled = 
         new ModdedBoolOption("Kick Inactive Players", false)
