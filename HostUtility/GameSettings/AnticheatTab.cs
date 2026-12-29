@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using HostUtility.GameSettings.OptionTypes;
+using HostUtility.Components;
 using UnityEngine;
 
 namespace HostUtility.GameSettings;
