@@ -3,7 +3,7 @@ using AmongUs.GameOptions;
 using Hazel;
 using UnityEngine;
 
-namespace HostUtility.CustomGameModes;
+namespace HostUtility.CustomGameModes.Classic;
 
 public class FreeForAllGameMode : ClassicGameMode
 {
