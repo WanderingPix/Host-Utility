@@ -29,6 +29,7 @@ public class FreeForAllGameMode : ClassicGameMode
 
         foreach (var viewer in PlayerControl.AllPlayerControls)
         {
+            viewer.RpcSetName($"<color=#{ColorUtility.ToHtmlStringRGB(Palette.PlayerColors[viewer.Data.DefaultOutfit.ColorId])}>{viewer.Data.PlayerName}</color>");
             foreach (var player in PlayerControl.AllPlayerControls)
             {
                 var role = player.PlayerId == viewer.PlayerId ? RoleTypes.Impostor : RoleTypes.Crewmate;
@@ -57,10 +58,24 @@ public class FreeForAllGameMode : ClassicGameMode
             player.NetTransform.RpcSnapTo(vent.transform.position);
             player.MyPhysics.RpcEnterVent(vent.Id);
             ventedPlayers.Add((player, vent.Id));
+
+            //gradient logic
+            int colorId = player.CurrentOutfit.ColorId;
+            if (colorId < 0 || colorId >= Palette.PlayerColors.Length) return;
+
+            var text = player.cosmetics.nameText;
+            Color bottom = Palette.PlayerColors[colorId];
+
+            text.overrideColorTags = true;
+            text.color = Color.white;
+            text.enableVertexGradient = true;
+            text.colorGradient = new VertexGradient(Color.white, Color.white, bottom, bottom);
+
+            //body type
+            player.MyPhysics.SetBodyType(PlayerBodyTypes.Seeker);
         }
 
         ventTimer = VentSeconds;
-    }
 
     public override void FixedUpdate()
     {
