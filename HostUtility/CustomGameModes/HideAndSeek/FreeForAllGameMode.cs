@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using AmongUs.GameOptions;
 using Hazel;
 using UnityEngine;
+using TMPro;
 
 namespace HostUtility.CustomGameModes.HideAndSeek;
 
