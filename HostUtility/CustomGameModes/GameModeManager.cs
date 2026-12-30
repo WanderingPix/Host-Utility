@@ -12,6 +12,7 @@ public static class GameModeManager
 
     public static List<HideAndSeekGameMode> HideAndSeekModes { get; } = new()
     {
+        new InfectionGameMode(),
         new FreeForAllGameMode()
     };
 
