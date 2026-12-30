@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using HostUtility.GameSettings.OptionTypes;
-using HostUtility.CustomGameModes.Classic;
+using HostUtility.CustomGameModes.HideAndSeek;
 
 namespace HostUtility.CustomGameModes;
 
