@@ -7,6 +7,7 @@ public abstract class BaseGameMode
 {
     public abstract string Name { get; }
     public abstract GameModes TargetMode { get; }
+    public virtual bool BypassKillChecks => false;
 
     public abstract void AssignRoles();
 
