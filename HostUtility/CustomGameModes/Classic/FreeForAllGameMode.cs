@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace HostUtility.CustomGameModes.Classic;
 
-public class FreeForAllGameMode : ClassicGameMode
+public class FreeForAllGameMode : HideAndSeekGameMode
 {
     private const float VentSeconds = 5f;
 
