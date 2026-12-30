@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HostUtility.GameSettings.OptionTypes;
 using HostUtility.CustomGameModes.Classic;
 
 namespace HostUtility.CustomGameModes;
