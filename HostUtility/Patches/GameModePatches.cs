@@ -17,7 +17,6 @@ public static class GameModePatches
     public static bool IsCustomMode()
     {
         return GameModeManager.ActiveMode != null
-            && TrackingDataBehaviour.Local.permissions == Permissions.Host
             && GameModeManager.ActiveMode.TargetMode == GameOptionsManager.Instance.CurrentGameOptions.GameMode;
     }
 
@@ -26,6 +25,7 @@ public static class GameModePatches
     public static bool SelectRolesPrefix()
     {
         if (!IsCustomMode()) return true;
+        if (TrackingDataBehaviour.Local.permissions != Permissions.Host) return true;
 
         introPending = true;
         introShown = false;
