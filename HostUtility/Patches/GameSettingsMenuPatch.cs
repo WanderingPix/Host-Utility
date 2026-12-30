@@ -220,6 +220,10 @@ public class GameSettingsMenuPatch
                         return "Switching Gamemodes will only apply after\n the game ends.";
                     })
                 },
+                new SubGameModeOption()
+                {
+                    Name = "Sub-Mode"
+                }
                 new ModdedPlayerCountOption()
                 {
                     Name = "Lobby Size"
