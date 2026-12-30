@@ -11,6 +11,8 @@ namespace HostUtility.Patches;
 public static class GameModePatches
 {
     private static int roundIndex;
+    private static bool introPending;
+    private static bool introShown;
 
     public static bool IsCustomMode()
     {
@@ -19,52 +21,66 @@ public static class GameModePatches
             && GameModeManager.ActiveMode.TargetMode == GameOptionsManager.Instance.CurrentGameOptions.GameMode;
     }
 
-    [HarmonyPrefix]
     [HarmonyPatch(typeof(RoleManager), nameof(RoleManager.SelectRoles))]
+    [HarmonyPrefix]
     public static bool SelectRolesPrefix()
     {
         if (!IsCustomMode()) return true;
 
+        introPending = true;
+        introShown = false;
         GameModeManager.ActiveMode.AssignRoles();
         return false;
     }
 
-    [HarmonyPostfix]
-    [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
-    public static void IntroEndPostfix()
-    {
-        roundIndex = 0;
-        if (IsCustomMode()) GameModeManager.ActiveMode.OnRoundStart(roundIndex);
-    }
-
-    [HarmonyPostfix]
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+    [HarmonyPostfix]
     public static void FixedUpdatePostfix(PlayerControl __instance)
     {
         if (!__instance.AmOwner || !GameManager.Instance || !GameManager.Instance.GameHasStarted) return;
 
-        if (IsCustomMode()) GameModeManager.ActiveMode.FixedUpdate();
+        if (!IsCustomMode()) return;
+
+        if (introPending)
+        {
+            var introDisplayed = HudManager.Instance.IsIntroDisplayed;
+            introShown |= introDisplayed;
+
+            if (introShown && !introDisplayed)
+            {
+                introPending = false;
+                roundIndex = 0;
+                GameModeManager.ActiveMode.OnRoundStart(roundIndex);
+            }
+        }
+
+        GameModeManager.ActiveMode.FixedUpdate();
     }
 
-    [HarmonyPrefix]
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckMurder))]
+    [HarmonyPrefix]
     public static bool CheckMurderPrefix(PlayerControl __instance, PlayerControl target)
     {
-        if (!IsCustomMode() || GameModeManager.ActiveMode.OnMurder(__instance, target)) return true;
+        if (!IsCustomMode()) return true;
 
-        __instance.RpcMurderPlayer(target, false);
+        var allowed = GameModeManager.ActiveMode.OnMurder(__instance, target);
+        if (allowed && !GameModeManager.ActiveMode.BypassKillChecks) return true;
+
+        var succeeded = allowed && !__instance.Data.IsDead && !target.Data.IsDead && !target.inVent && !MeetingHud.Instance;
+        __instance.isKilling = false;
+        __instance.RpcMurderPlayer(target, succeeded);
         return false;
     }
 
-    [HarmonyPostfix]
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.Die))]
+    [HarmonyPostfix]
     public static void DiePostfix(PlayerControl __instance, DeathReason reason)
     {
         if (IsCustomMode()) GameModeManager.ActiveMode.OnDeath(__instance, reason);
     }
 
-    [HarmonyPrefix]
     [HarmonyPatch(typeof(SabotageSystemType), nameof(SabotageSystemType.UpdateSystem))]
+    [HarmonyPrefix]
     public static bool SabotagePrefix(PlayerControl player, MessageReader msgReader)
     {
         if (!IsCustomMode()) return true;
@@ -76,15 +92,22 @@ public static class GameModePatches
         return GameModeManager.ActiveMode.CanSabotage(player, system);
     }
 
-    [HarmonyPostfix]
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.ReportDeadBody))]
+    [HarmonyPrefix]
+    public static bool ReportDeadBodyPrefix(PlayerControl __instance, NetworkedPlayerInfo target)
+    {
+        return !IsCustomMode() || GameModeManager.ActiveMode.CanStartMeeting(__instance, target);
+    }
+
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
+    [HarmonyPostfix]
     public static void MeetingStartPostfix()
     {
         if (IsCustomMode()) GameModeManager.ActiveMode.OnMeetingStart();
     }
 
-    [HarmonyPostfix]
     [HarmonyPatch(typeof(ExileController), nameof(ExileController.ReEnableGameplay))]
+    [HarmonyPostfix]
     public static void MeetingEndPostfix()
     {
         roundIndex++;
@@ -93,13 +116,6 @@ public static class GameModePatches
 
         GameModeManager.ActiveMode.OnMeetingEnd();
         GameModeManager.ActiveMode.OnRoundStart(roundIndex);
-    }
-
-    [HarmonyPrefix]
-    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.ReportDeadBody))]
-    public static bool ReportDeadBodyPrefix(PlayerControl __instance, NetworkedPlayerInfo target)
-    {
-        return !IsCustomMode() || GameModeManager.ActiveMode.CanStartMeeting(__instance, target);
     }
 }
 
