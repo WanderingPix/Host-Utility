@@ -223,7 +223,7 @@ public class GameSettingsMenuPatch
                 new SubGameModeOption()
                 {
                     Name = "Sub-Mode"
-                }
+                },
                 new ModdedPlayerCountOption()
                 {
                     Name = "Lobby Size"
