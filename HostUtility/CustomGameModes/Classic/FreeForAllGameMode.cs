@@ -14,6 +14,8 @@ public class FreeForAllGameMode : ClassicGameMode
 
     public override string Name => "Free For All";
 
+    public override bool BypassKillChecks => true;
+    
     public override bool CanSabotage(PlayerControl player, SystemTypes system) => false;
 
     public override bool CanStartMeeting(PlayerControl player, NetworkedPlayerInfo target) => false;
