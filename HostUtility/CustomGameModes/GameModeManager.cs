@@ -8,11 +8,11 @@ public static class GameModeManager
 {
     public static List<ClassicGameMode> ClassicModes { get; } = new()
     {
-        new FreeForAllGameMode()
     };
 
     public static List<HideAndSeekGameMode> HideAndSeekModes { get; } = new()
     {
+        new FreeForAllGameMode()
     };
 
     public static BaseGameMode ActiveMode
