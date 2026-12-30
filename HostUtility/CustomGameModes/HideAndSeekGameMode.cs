@@ -1,5 +1,6 @@
 using AmongUs.GameOptions;
 using UnityEngine;
+using HostUtility.Components;
 
 namespace HostUtility.CustomGameModes;
 
