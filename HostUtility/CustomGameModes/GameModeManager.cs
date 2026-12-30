@@ -12,5 +12,14 @@ public static class GameModeManager
     {
     };
 
-    public static BaseGameMode ActiveMode { get; set; }
+    public static BaseGameMode ActiveMode
+    {
+        get
+        {
+            var name = SubGameModeOption.Instance?.Value;
+
+            return (BaseGameMode)ClassicModes.Find(mode => mode.Name == name)
+            ?? HideAndSeekModes.Find(mode => mode.Name == name);
+        }
+    }
 }
