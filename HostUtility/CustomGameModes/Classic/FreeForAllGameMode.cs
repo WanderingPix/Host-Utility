@@ -1,0 +1,76 @@
+using System.Collections.Generic;
+using AmongUs.GameOptions;
+using Hazel;
+using UnityEngine;
+
+namespace HostUtility.CustomGameModes;
+
+public class FreeForAllGameMode : ClassicGameMode
+{
+    private const float VentSeconds = 5f;
+
+    private readonly List<(PlayerControl Player, int VentId)> ventedPlayers = new();
+    private float ventTimer;
+
+    public override string Name => "Free For All";
+
+    public override bool CanSabotage(PlayerControl player, SystemTypes system) => false;
+
+    public override bool CanStartMeeting(PlayerControl player, NetworkedPlayerInfo target) => false;
+
+    public override bool CheckGameEnd() => false;
+
+    public override void AssignRoles()
+    {
+        ventedPlayers.Clear();
+        ventTimer = default;
+
+        foreach (var viewer in PlayerControl.AllPlayerControls)
+        {
+            foreach (var player in PlayerControl.AllPlayerControls)
+            {
+                var role = player.PlayerId == viewer.PlayerId ? RoleTypes.Impostor : RoleTypes.Crewmate;
+
+                if (viewer.AmOwner)
+                {
+                    player.StartCoroutine(player.CoSetRole(role, false));
+                    continue;
+                }
+
+                var writer = AmongUsClient.Instance.StartRpcImmediately(player.NetId, (byte)RpcCalls.SetRole, SendOption.Reliable, viewer.OwnerId);
+                writer.Write((ushort)role);
+                writer.Write(false);
+                AmongUsClient.Instance.FinishRpcImmediately(writer);
+            }
+        }
+    }
+
+    public override void OnRoundStart(int roundIndex)
+    {
+        var vents = ShipStatus.Instance.AllVents;
+
+        foreach (var player in GetAlivePlayers())
+        {
+            var vent = vents[Random.Range(0, vents.Length)];
+            player.NetTransform.RpcSnapTo(vent.transform.position);
+            player.MyPhysics.RpcEnterVent(vent.Id);
+            ventedPlayers.Add((player, vent.Id));
+        }
+
+        ventTimer = VentSeconds;
+    }
+
+    public override void FixedUpdate()
+    {
+        if (ventTimer <= 0) return;
+        ventTimer -= Time.fixedDeltaTime;
+        if (ventTimer > 0) return;
+
+        foreach (var (player, ventId) in ventedPlayers)
+        {
+            if (player) player.MyPhysics.RpcBootFromVent(ventId);
+        }
+
+        ventedPlayers.Clear();
+    }
+}
