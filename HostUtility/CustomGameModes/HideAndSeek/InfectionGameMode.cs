@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using AmongUs.GameOptions;
 using Hazel;
+using System.Linq;
 using UnityEngine;
 
 namespace HostUtility.CustomGameModes.HideAndSeek;
@@ -26,20 +27,6 @@ public class InfectionGameMode : HideAndSeekGameMode
         player.RpcSetRole(player == seeker ? RoleTypes.Impostor : RoleTypes.Crewmate, true);
     }
     
-    public override void FixedUpdate()
-    {
-        if (ventTimer <= 0) return;
-        ventTimer -= Time.fixedDeltaTime;
-        if (ventTimer > 0) return;
-
-        foreach (var (player, ventId) in ventedPlayers)
-        {
-            if (player) player.MyPhysics.RpcBootFromVent(ventId);
-        }
-
-        ventedPlayers.Clear();
-    }
-
     public override bool OnMurder(PlayerControl killer, PlayerControl target)
     {
         if (killer.Data.IsDead || target.Data.IsDead || target.inVent || target.Data.Role.IsImpostor) return false;
