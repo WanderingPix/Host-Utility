@@ -76,7 +76,8 @@ public class FreeForAllGameMode : HideAndSeekGameMode
         }
 
         ventTimer = VentSeconds;
-
+    }
+    
     public override void FixedUpdate()
     {
         if (ventTimer <= 0) return;
