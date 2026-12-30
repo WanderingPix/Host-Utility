@@ -3,7 +3,7 @@ using AmongUs.GameOptions;
 using Hazel;
 using UnityEngine;
 
-namespace HostUtility.CustomGameModes.Classic;
+namespace HostUtility.CustomGameModes.HideAndSeek;
 
 public class FreeForAllGameMode : HideAndSeekGameMode
 {
