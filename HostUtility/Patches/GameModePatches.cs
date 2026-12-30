@@ -3,6 +3,7 @@ using System.Reflection;
 using HarmonyLib;
 using Hazel;
 using HostUtility.CustomGameModes;
+using HostUtility.Components;
 
 namespace HostUtility.Patches;
 
